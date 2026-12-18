@@ -90,6 +90,7 @@ fun ServersScreen(onClose: () -> Unit) {
             io.otared.core.parser.ConfigSniffer.Kind.SHARE_LINK,
             io.otared.core.parser.ConfigSniffer.Kind.LINK_LIST,
             io.otared.core.parser.ConfigSniffer.Kind.JSON_CONFIG,
+            io.otared.core.parser.ConfigSniffer.Kind.CLASH_YAML,
             -> {
                 io.otared.vpn.data.SharedImportHub.consume()
                 runCatching { io.otared.vpn.data.SmartImport.importText(pending.text, "SHARE") }

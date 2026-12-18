@@ -22,7 +22,7 @@ object Ovpn3Minimal {
         "proto", "remote-random", "resolv-retry", "nobind",
         "remote-cert-tls", "verify-x509-name",
         "tls-version-min", "cipher",
-        "auth", "compress", "tun-mtu", "ping", "ping-restart", "reneg-sec",
+        "auth", "compress", "tun-mtu", "keepalive", "ping", "ping-restart", "reneg-sec",
         "key-direction", "static-challenge", "auth-nocache", "auth-user-pass",
         "setenv", "pull-filter", "verb",
     )

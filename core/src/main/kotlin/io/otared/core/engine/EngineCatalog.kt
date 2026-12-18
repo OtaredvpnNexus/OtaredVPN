@@ -126,67 +126,59 @@ object EngineCatalog {
         ),
         EngineCatalogEntry(
             id = AETHER,
-            title = "Aether tunnel core (vendored libaether.so)",
-            availability = EngineAvailability.IMPLEMENTED,
+            title = "Aether (Coming Soon)",
+            availability = EngineAvailability.UNAVAILABLE_TECHNICAL,
             provenance = EngineProvenance(
-                repoUrl = "https://github.com/Xray-core/Aether (core) · https://github.com/XTLS/Xray-core (Android reference)",
-                license = "AGPL-3.0 (aether) — notices shipped",
-                artifactPolicy = "libaether.so extracted from the sha256-pinned official Otared Multi-Engine 2.4.1-P76 arm64 release APK; executed from nativeLibraryDir per the Otared Multi-Engine method",
-                verifiedOn = "2026-11-30",
+                repoUrl = "https://github.com/Xray-core/Aether",
+                license = "AGPL-3.0 (not bundled in v2.2.0 production release)",
+                artifactPolicy = "not bundled in v2.2.0 production release — scheduled for a future update",
+                verifiedOn = "2026-12-18",
             ),
-            integrationNote = "v134 IMPLEMENTED: local SOCKS 127.0.0.1:1819, all traffic routed through it by the shared " +
-                "sing-box TUN (socks outbound tag=proxy); runtime probe = binary present + executable in nativeLibraryDir " +
-                "(CoreProcessHost.binariesPresent). Historical note: until v133 this component was scope-excluded; the " +
-                "user's explicit v134 scope change (integrate the Otared Core cores) supersedes it.",
-            runtimeCheck = {
-                EngineRegistry.byId(EngineId.AETHER)?.capabilities?.available == true
-            },
+            blockerEn = "This engine is under development and will be added to OtaredVPN in future updates.",
+            blockerFa = "این هسته در حال توسعه است و در به‌روزرسانی‌های آینده به OtaredVPN اضافه خواهد شد.",
+            integrationNote = "v2.2.0 production policy: only sing-box, OpenVPN, and WireGuard are active; Aether binary removed from release packaging.",
         ),
         EngineCatalogEntry(
             id = PSIPHON,
-            title = "Psiphon tunnel core (vendored libpsiphon-tunnel-core.so, run by the Aether core)",
-            availability = EngineAvailability.IMPLEMENTED,
+            title = "Psiphon (Coming Soon)",
+            availability = EngineAvailability.UNAVAILABLE_TECHNICAL,
             provenance = EngineProvenance(
-                repoUrl = "https://github.com/Psiphon-Labs/psiphon-tunnel-core (GPL-3.0) · Android build: Otared Multi-Core compile-psiphon.sh",
-                license = "GPL-3.0 (strong copyleft) — notices shipped",
-                artifactPolicy = "static GOOS=linux ELF staged as libpsiphon-tunnel-core.so, extracted from the sha256-pinned official Otared Multi-Engine 2.4.1-P76 arm64 release APK; started BY the aether core via AETHER_PSIPHON_BIN (Otared Multi-Engine method)",
-                verifiedOn = "2026-11-30",
+                repoUrl = "https://github.com/Psiphon-Labs/psiphon-tunnel-core",
+                license = "GPL-3.0 (not bundled in v2.2.0 production release)",
+                artifactPolicy = "not bundled in v2.2.0 production release — scheduled for a future update",
+                verifiedOn = "2026-12-18",
             ),
-            integrationNote = "v134 IMPLEMENTED: aether --psiphon-only --psiphon-bind 127.0.0.1:1821 with the shipped " +
-                "psiphon_servers.dat list; runtime probe = psiphon binary present + executable. Historical note: until " +
-                "v133 scope-excluded; the user's explicit v134 scope change supersedes it.",
-            runtimeCheck = {
-                EngineRegistry.byId(EngineId.PSIPHON)?.capabilities?.available == true
-            },
+            blockerEn = "This engine is under development and will be added to OtaredVPN in future updates.",
+            blockerFa = "این هسته در حال توسعه است و در به‌روزرسانی‌های آینده به OtaredVPN اضافه خواهد شد.",
+            integrationNote = "v2.2.0 production policy: only sing-box, OpenVPN, and WireGuard are active; Psiphon binary and server asset removed from release packaging.",
         ),
         EngineCatalogEntry(
             id = TOR,
-            title = "Tor / Arti transport provider (via Aether --tor-only)",
-            availability = EngineAvailability.IMPLEMENTED,
+            title = "Tor / Arti (Coming Soon)",
+            availability = EngineAvailability.UNAVAILABLE_TECHNICAL,
             provenance = EngineProvenance(
-                repoUrl = "https://github.com/Xray-core/Aether (embeds Arti Tor client)",
-                license = "AGPL-3.0-only (Aether) + MIT/Apache-2.0 (Arti)",
-                artifactPolicy = "embedded inside bundled libaether.so; direct Tor relays supported (--tor-only), pluggable-transport bridges require liblyrebird.so",
-                verifiedOn = "2026-12-17",
+                repoUrl = "https://gitlab.torproject.org/tpo/core/arti",
+                license = "MIT/Apache-2.0 (not bundled in v2.2.0 production release)",
+                artifactPolicy = "not bundled in v2.2.0 production release — scheduled for a future update",
+                verifiedOn = "2026-12-18",
             ),
-            integrationNote = "v155 IMPLEMENTED (transport provider, opt-in): launched via libaether.so --tor-only --tor-bind 127.0.0.1:1820; strictly classified as transport provider, not a standalone VPN engine.",
-            runtimeCheck = {
-                EngineRegistry.byId(EngineId.TOR)?.capabilities?.available == true
-            },
+            blockerEn = "This engine is under development and will be added to OtaredVPN in future updates.",
+            blockerFa = "این هسته در حال توسعه است و در به‌روزرسانی‌های آینده به OtaredVPN اضافه خواهد شد.",
+            integrationNote = "v2.2.0 production policy: disabled/coming soon; zero process execution.",
         ),
         EngineCatalogEntry(
             id = V2FLY,
-            title = "v2fly-core",
+            title = "v2fly (Coming Soon)",
             availability = EngineAvailability.UNAVAILABLE_TECHNICAL,
             provenance = EngineProvenance(
                 repoUrl = "https://github.com/v2fly/v2ray-core",
                 license = "MIT",
-                artifactPolicy = "not bundled; sing-box handles VLESS/VMess/Trojan/Shadowsocks natively",
+                artifactPolicy = "not bundled in v2.2.0 production release — sing-box handles VLESS/VMess/Trojan/Shadowsocks",
                 verifiedOn = "2026-12-18",
             ),
-            blockerEn = "v2fly-core is not bundled in OtaredVPN. Use sing-box (OT) for VLESS, VMess, Trojan, Shadowsocks, Hysteria2, and TUIC profiles.",
-            blockerFa = "موتور v2fly-core در این نسخه گنجانده نشده است. برای پروفایل‌های VLESS، VMess، Trojan و Shadowsocks از موتور sing-box (OT) استفاده کنید.",
-            integrationNote = "Honestly registered as UNAVAILABLE_TECHNICAL / UNSUPPORTED in EngineRegistry — never faked.",
+            blockerEn = "This engine is under development and will be added to OtaredVPN in future updates.",
+            blockerFa = "این هسته در حال توسعه است و در به‌روزرسانی‌های آینده به OtaredVPN اضافه خواهد شد.",
+            integrationNote = "Honestly listed as Coming Soon; never selectable or executed.",
         ),
     )
 

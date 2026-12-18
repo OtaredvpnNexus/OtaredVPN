@@ -3,6 +3,7 @@ package io.otared.vpn.ui.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +27,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -41,11 +40,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.otared.core.engine.CoreProcessSpec
-import io.otared.core.engine.EngineCategory
 import io.otared.core.engine.EngineId
 import io.otared.core.engine.EngineManager
 import io.otared.core.engine.EngineRuntimeStatus
@@ -64,12 +62,12 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
- * Redesigned Engine Management screen (v2.1.0 Mission 3 + Mission 6.5):
- *  - Single clean "Done" button in the top bar (redundant separate Back removed);
- *    validates/persists any pending edits and returns one step cleanly.
- *  - Hardware BackHandler aligned with Done.
- *  - Clean advanced engine options without legacy fork presets.
- *  - Semantic color tokens from [LocalOtaredTokens] for consistent Light/Dark polish.
+ * Production Engine Management screen (v2.2.0 Final Release Policy):
+ *  - Section 1: ONLY the 3 active, verified VPN engines (sing-box, OpenVPN, WireGuard).
+ *  - Section 2: Upcoming / Future engines listed neatly one after another in dimmed,
+ *    disabled visual state with a "Coming Soon / به‌زودی" badge and zero internal errors.
+ *    Tapping any upcoming engine displays the standard development notice.
+ *  - Section 3: Advanced security options (explicit opt-in plaintext VLESS/Trojan guard).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -85,34 +83,19 @@ fun EngineManagementScreen(
 
     var activeCorePref by remember { mutableStateOf(SettingsRepository.coreEngine) }
     var allowPlaintext by remember { mutableStateOf(SettingsRepository.allowPlaintextVlessTrojan) }
-    var aetherMasqueSni by remember { mutableStateOf(SettingsRepository.aetherMasqueSni) }
-    var psiphonRegion by remember { mutableStateOf(SettingsRepository.psiphonRegion) }
 
     var bannerMessage by remember { mutableStateOf<String?>(null) }
     var logDialogEngine by remember { mutableStateOf<ManagedEngineInfo?>(null) }
+    var comingSoonDialogEngine by remember { mutableStateOf<ManagedEngineInfo?>(null) }
     var showPlaintextWarning by remember { mutableStateOf(false) }
 
-    fun confirmAndExit() {
-        val cleanSni = aetherMasqueSni.trim().ifEmpty { CoreProcessSpec.AETHER_DEFAULT_MASQUE_SNI }
-        val cleanRegion = psiphonRegion.trim().uppercase(Locale.ROOT).take(2)
-        if (cleanSni != SettingsRepository.aetherMasqueSni || cleanRegion != SettingsRepository.psiphonRegion) {
-            scope.launch {
-                SettingsRepository.update(context) {
-                    setStr("aetherMasqueSni", cleanSni)
-                    setStr("psiphonRegion", cleanRegion)
-                }
-            }
-        }
-        onDone()
-    }
-
-    BackHandler(onBack = { confirmAndExit() })
+    BackHandler(onBack = onDone)
 
     val activeCoreEngines = remember(engines) {
-        engines.filter { it.category == EngineCategory.CORE_ENGINE && it.canToggle }
+        engines.filter { !it.comingSoon && it.canToggle }
     }
-    val transportProviders = remember(engines) {
-        engines.filter { it.category == EngineCategory.TRANSPORT_PROVIDER }
+    val upcomingEngines = remember(engines) {
+        engines.filter { it.comingSoon }
     }
 
     Column(
@@ -125,7 +108,7 @@ fun EngineManagementScreen(
     ) {
         Spacer(Modifier.height(14.dp))
 
-        // Clean single-action top bar: Title + single Done action (no redundant Back button)
+        // Clean single-action top bar: Title + single Done action
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
@@ -147,7 +130,7 @@ fun EngineManagementScreen(
                 )
             }
             Button(
-                onClick = { confirmAndExit() },
+                onClick = onDone,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = tokens.buttonPrimary,
@@ -174,7 +157,7 @@ fun EngineManagementScreen(
             }
         }
 
-        // Section 1: Core VPN Engines
+        // Section 1: Active Production VPN Engines (sing-box, OpenVPN, WireGuard ONLY)
         SectionCard(title = stringResource(R.string.engine_section_cores)) {
             activeCoreEngines.forEachIndexed { index, info ->
                 EngineEntryCard(
@@ -221,8 +204,6 @@ fun EngineManagementScreen(
                             SettingsRepository.resetEngineSettings(context, info.id)
                             if (info.id == EngineId.SINGBOX) {
                                 allowPlaintext = SettingsRepository.allowPlaintextVlessTrojan
-                            } else if (info.id == EngineId.AETHER) {
-                                aetherMasqueSni = SettingsRepository.aetherMasqueSni
                             }
                             bannerMessage = context.getString(
                                 R.string.engine_msg_reset,
@@ -238,118 +219,33 @@ fun EngineManagementScreen(
             }
         }
 
-        // Section 2: Optional Transport Providers
-        SectionCard(title = stringResource(R.string.engine_section_transports)) {
-            Text(
-                stringResource(R.string.engine_transports_note),
-                style = OtaredTypography.label,
-                color = tokens.textSecondary,
-                modifier = Modifier.padding(bottom = 4.dp),
-            )
-            transportProviders.forEachIndexed { index, info ->
-                EngineEntryCard(
-                    info = info,
-                    isPersian = isPersian,
-                    isDefaultProxyCore = info.selectableAsProxyCore && activeCorePref.equals(info.id.name, ignoreCase = true),
-                    onToggle = { enabled ->
-                        scope.launch {
-                            SettingsRepository.setEngineEnabled(context, info.id, enabled)
-                            bannerMessage = if (enabled) {
-                                context.getString(R.string.engine_msg_enabled, if (isPersian) info.displayNameFa else info.displayNameEn)
-                            } else {
-                                context.getString(R.string.engine_msg_disabled, if (isPersian) info.displayNameFa else info.displayNameEn)
-                            }
-                        }
-                    },
-                    onSelectDefault = {
-                        scope.launch {
-                            val ok = ConnectionCoordinator.switchDefaultCoreEngine(context, info.id)
-                            if (ok) {
-                                activeCorePref = info.id.name
-                                bannerMessage = context.getString(
-                                    R.string.engine_msg_selected,
-                                    if (isPersian) info.displayNameFa else info.displayNameEn,
-                                )
-                            } else {
-                                bannerMessage = context.getString(
-                                    R.string.engine_msg_select_failed,
-                                    if (isPersian) info.displayNameFa else info.displayNameEn,
-                                )
-                            }
-                        }
-                    },
-                    onTest = {
-                        scope.launch(Dispatchers.IO) {
-                            val (ok, detail) = CoreProcessHost.testEngineAvailability(context, info.id)
-                            withContext(Dispatchers.Main) {
-                                bannerMessage = "${if (ok) "OK" else "FAIL"} — ${info.id.name}: $detail"
-                            }
-                        }
-                    },
-                    onReset = {
-                        scope.launch {
-                            SettingsRepository.resetEngineSettings(context, info.id)
-                            if (info.id == EngineId.PSIPHON) psiphonRegion = SettingsRepository.psiphonRegion
-                            bannerMessage = context.getString(
-                                R.string.engine_msg_reset,
-                                if (isPersian) info.displayNameFa else info.displayNameEn,
-                            )
-                        }
-                    },
-                    onShowLogs = { logDialogEngine = info },
+        // Section 2: Upcoming / Future Engines (dimmed, disabled, "Coming Soon / به‌زودی")
+        if (upcomingEngines.isNotEmpty()) {
+            SectionCard(title = stringResource(R.string.engine_section_upcoming)) {
+                Text(
+                    text = stringResource(R.string.engine_upcoming_note),
+                    style = OtaredTypography.label,
+                    color = tokens.textSecondary,
+                    modifier = Modifier.padding(bottom = 6.dp),
                 )
-                if (index < transportProviders.lastIndex) {
-                    HorizontalDivider(color = tokens.divider, modifier = Modifier.padding(vertical = 8.dp))
+                upcomingEngines.forEachIndexed { index, info ->
+                    UpcomingEngineRow(
+                        info = info,
+                        isPersian = isPersian,
+                        onClick = {
+                            bannerMessage = context.getString(R.string.engine_coming_soon_message)
+                            comingSoonDialogEngine = info
+                        },
+                    )
+                    if (index < upcomingEngines.lastIndex) {
+                        HorizontalDivider(color = tokens.divider, modifier = Modifier.padding(vertical = 6.dp))
+                    }
                 }
             }
         }
 
-        // Section 3: Advanced Engine Settings
+        // Section 3: Advanced Security Settings
         SectionCard(title = stringResource(R.string.engine_section_advanced)) {
-            OutlinedTextField(
-                value = aetherMasqueSni,
-                onValueChange = { aetherMasqueSni = it },
-                label = { Text(stringResource(R.string.engine_adv_masque_sni)) },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedButton(
-                onClick = {
-                    val clean = aetherMasqueSni.trim().ifEmpty { CoreProcessSpec.AETHER_DEFAULT_MASQUE_SNI }
-                    aetherMasqueSni = clean
-                    scope.launch {
-                        SettingsRepository.update(context) { setStr("aetherMasqueSni", clean) }
-                        bannerMessage = "Aether MASQUE SNI: $clean"
-                    }
-                },
-                shape = RoundedCornerShape(10.dp),
-            ) { Text(stringResource(R.string.save), style = OtaredTypography.label) }
-
-            Spacer(Modifier.height(4.dp))
-            OutlinedTextField(
-                value = psiphonRegion,
-                onValueChange = { psiphonRegion = it.uppercase(Locale.ROOT).take(2) },
-                label = { Text(stringResource(R.string.engine_adv_psiphon_region)) },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedButton(
-                onClick = {
-                    val clean = psiphonRegion.trim().uppercase(Locale.ROOT)
-                    psiphonRegion = clean
-                    scope.launch {
-                        SettingsRepository.update(context) { setStr("psiphonRegion", clean) }
-                        bannerMessage = "Psiphon region: ${clean.ifEmpty { "Auto" }}"
-                    }
-                },
-                shape = RoundedCornerShape(10.dp),
-            ) { Text(stringResource(R.string.save), style = OtaredTypography.label) }
-
-            HorizontalDivider(color = tokens.divider, modifier = Modifier.padding(vertical = 8.dp))
-
-            // Explicit opt-in for plaintext VLESS/Trojan with mandatory warning dialog
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(stringResource(R.string.engine_adv_plaintext_title), style = OtaredTypography.body, color = tokens.textPrimary)
@@ -376,6 +272,23 @@ fun EngineManagementScreen(
         }
 
         Spacer(Modifier.height(24.dp))
+    }
+
+    comingSoonDialogEngine?.let { eng ->
+        AlertDialog(
+            onDismissRequest = { comingSoonDialogEngine = null },
+            title = {
+                Text(
+                    "${if (isPersian) eng.displayNameFa else eng.displayNameEn} · ${stringResource(R.string.engine_coming_soon_badge)}",
+                )
+            },
+            text = { Text(stringResource(R.string.engine_coming_soon_message)) },
+            confirmButton = {
+                TextButton(onClick = { comingSoonDialogEngine = null }) {
+                    Text(stringResource(R.string.done))
+                }
+            },
+        )
     }
 
     if (showPlaintextWarning) {
@@ -419,6 +332,60 @@ fun EngineManagementScreen(
     }
 }
 
+/**
+ * Dimmed, visually disabled row for upcoming cores with "Coming Soon / به‌زودی" badge.
+ * Never exposes switches, connect actions, or internal errors.
+ */
+@Composable
+private fun UpcomingEngineRow(
+    info: ManagedEngineInfo,
+    isPersian: Boolean,
+    onClick: () -> Unit,
+) {
+    val tokens = LocalOtaredTokens.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .alpha(0.58f)
+            .padding(vertical = 8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(tokens.disabled, CircleShape),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 10.dp),
+        ) {
+            Text(
+                text = if (isPersian) info.displayNameFa else info.displayNameEn,
+                style = OtaredTypography.title,
+                color = tokens.textSecondary,
+            )
+            Text(
+                text = if (isPersian) info.configStatusFa else info.configStatusEn,
+                style = OtaredTypography.label,
+                color = tokens.textSecondary,
+            )
+        }
+        Surface(
+            color = tokens.disabled.copy(alpha = 0.16f),
+            shape = RoundedCornerShape(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.engine_coming_soon_badge),
+                style = OtaredTypography.label,
+                color = tokens.textSecondary,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EngineEntryCard(
@@ -437,6 +404,7 @@ private fun EngineEntryCard(
         EngineRuntimeStatus.AVAILABLE -> stringResource(R.string.engine_status_available)
         EngineRuntimeStatus.ENABLED -> stringResource(R.string.engine_status_enabled)
         EngineRuntimeStatus.DISABLED -> stringResource(R.string.engine_status_disabled)
+        EngineRuntimeStatus.COMING_SOON -> stringResource(R.string.engine_coming_soon_badge)
         EngineRuntimeStatus.UNSUPPORTED -> stringResource(R.string.engine_status_unsupported)
         EngineRuntimeStatus.INITIALIZATION_FAILED -> stringResource(R.string.engine_status_init_failed)
         EngineRuntimeStatus.OPERATIONAL -> stringResource(R.string.engine_status_operational)
@@ -445,7 +413,7 @@ private fun EngineEntryCard(
     val statusColor = when (info.status) {
         EngineRuntimeStatus.OPERATIONAL -> tokens.connected
         EngineRuntimeStatus.ENABLED, EngineRuntimeStatus.AVAILABLE, EngineRuntimeStatus.INSTALLED -> tokens.accent
-        EngineRuntimeStatus.DISABLED, EngineRuntimeStatus.UNSUPPORTED -> tokens.disabled
+        EngineRuntimeStatus.DISABLED, EngineRuntimeStatus.COMING_SOON, EngineRuntimeStatus.UNSUPPORTED -> tokens.disabled
         EngineRuntimeStatus.INITIALIZATION_FAILED, EngineRuntimeStatus.CONNECTION_FAILED -> tokens.error
     }
 

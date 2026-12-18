@@ -235,25 +235,22 @@ object ConnectionCoordinator {
                 waitServiceStopped(8_000)
             }
             val selectedProfile = ProfileRepository.selectedProfile()!!
-            val corePref = io.otared.vpn.data.SettingsRepository.coreEngine
-            val requestedEngineId = io.otared.core.engine.EngineManager.engineIdFromCorePref(corePref)
+            val coreEngine = io.otared.core.engine.CoreProcessSpec.ENGINE_SINGBOX
+            val requestedEngineId = io.otared.core.engine.EngineId.SINGBOX
             io.otared.core.engine.EngineManager.setCoordinatorState(
                 io.otared.core.engine.CoordinatorState.INITIALIZING,
                 requestedEngineId,
             )
 
-            // Part 4 & Part 5: Strict engine enablement / availability gate —
-            // disabled or unsupported engines NEVER initialize native libraries
-            // and NEVER silently fall back to sing-box or another engine.
-            if (corePref != io.otared.core.engine.CoreProcessSpec.ENGINE_AUTO) {
-                val resolution = io.otared.core.engine.EngineManager.resolveForStart(requestedEngineId)
-                if (resolution is io.otared.core.engine.EngineSelectionResult.Rejected) {
-                    EngineLog.step(context, "engine: REFUSED — ${resolution.reasonEn}")
-                    io.otared.core.engine.EngineManager.markInitFailed(requestedEngineId, resolution.reasonEn)
-                    io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.ERROR)
-                    EngineController.onServiceFailed(Alert.CREATE_SERVICE, resolution.reasonEn)
-                    return
-                }
+            // v2.2.0 Production Policy: ONLY sing-box, OpenVPN, and WireGuard may run.
+            // Strict enablement gate — if sing-box is disabled by user, refuse cleanly (no silent fallback).
+            val resolution = io.otared.core.engine.EngineManager.resolveForStart(requestedEngineId)
+            if (resolution is io.otared.core.engine.EngineSelectionResult.Rejected) {
+                EngineLog.step(context, "engine: REFUSED — ${resolution.reasonEn}")
+                io.otared.core.engine.EngineManager.markInitFailed(requestedEngineId, resolution.reasonEn)
+                io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.ERROR)
+                EngineController.onServiceFailed(Alert.CREATE_SERVICE, resolution.reasonEn)
+                return
             }
 
             // Part 3.F: Plaintext VLESS / Trojan requires explicit user opt-in
@@ -270,69 +267,8 @@ object ConnectionCoordinator {
                 return
             }
 
-            val coreEngine = if (corePref == io.otared.core.engine.CoreProcessSpec.ENGINE_AUTO) {
-                if (seq != transitionCurrent()) return
-                val cached = io.otared.vpn.data.SettingsRepository.cachedBestCore
-                if (cached == io.otared.core.engine.CoreProcessSpec.ENGINE_AETHER ||
-                    cached == io.otared.core.engine.CoreProcessSpec.ENGINE_PSIPHON
-                ) {
-                    EngineLog.step(context, "AUTO: using the measured core cached from a previous session ($cached)")
-                    cached
-                } else {
-                    EngineLog.step(context, "AUTO: no measured core cached — bounded measurement starts (first AUTO connect only)")
-                    val probes = runCatching {
-                        CoreProcessHost.measureCandidates(context, AUTO_MEASURE_RTT_BUDGET_MS)
-                    }.getOrElse { emptyList() }
-                    val (choice, why) = io.otared.core.engine.SmartEngineSelector.choose(probes)
-                    val resolved = when (choice) {
-                        io.otared.core.engine.SmartEngineSelector.Selection.AETHER ->
-                            io.otared.core.engine.CoreProcessSpec.ENGINE_AETHER
-                        io.otared.core.engine.SmartEngineSelector.Selection.PSIPHON ->
-                            io.otared.core.engine.CoreProcessSpec.ENGINE_PSIPHON
-                        else -> io.otared.core.engine.CoreProcessSpec.ENGINE_SINGBOX
-                    }
-                    if (resolved == io.otared.core.engine.CoreProcessSpec.ENGINE_SINGBOX) {
-                        runCatching { io.otared.vpn.data.SettingsRepository.clearCachedBestCore(context) }
-                    } else {
-                        runCatching { io.otared.vpn.data.SettingsRepository.setCachedBestCore(context, resolved) }
-                    }
-                    EngineLog.step(context, "AUTO: measurement → $resolved ($why)")
-                    resolved
-                }
-            } else corePref
-
-            val isChildCore = coreEngine == io.otared.core.engine.CoreProcessSpec.ENGINE_AETHER ||
-                coreEngine == io.otared.core.engine.CoreProcessSpec.ENGINE_PSIPHON ||
-                coreEngine == io.otared.core.engine.CoreProcessSpec.ENGINE_TOR
-
-            if (isChildCore) {
-                val targetId = io.otared.core.engine.EngineManager.engineIdFromCorePref(coreEngine)
-                EngineLog.step(context, "core: preparing isolated $coreEngine engine (protected egress, no silent fallback)")
-                val ok = runCatching {
-                    CoreProcessHost.prepare(coreEngine, context)
-                }.getOrElse {
-                    EngineLog.step(context, "core: prepare threw — ${it.javaClass.simpleName}: ${it.message}")
-                    false
-                }
-                if (!ok) {
-                    // Part 5 CRITICAL RULE: NEVER silently fall back to sing-box or
-                    // another engine. Abort cleanly and report the exact engine error.
-                    val err = "$coreEngine failed to initialize: ${CoreProcessHost.lastCoreReport}"
-                    EngineLog.step(context, "core: ABORT (no silent fallback) — $err")
-                    CoreProcessHost.stopAll()
-                    io.otared.core.engine.EngineManager.markInitFailed(targetId, CoreProcessHost.lastCoreReport)
-                    io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.ERROR)
-                    if (corePref == io.otared.core.engine.CoreProcessSpec.ENGINE_AUTO) {
-                        runCatching { io.otared.vpn.data.SettingsRepository.clearCachedBestCore(context) }
-                    }
-                    EngineController.onServiceFailed(Alert.CREATE_SERVICE, err)
-                    return
-                }
-                CoreProcessHost.markFallback(false)
-            } else {
-                // Direct sing-box (OT): ensure no stale child core endpoint remains reserved.
-                CoreProcessHost.stopAll()
-            }
+            // Direct sing-box: ensure no child core endpoint is ever active.
+            CoreProcessHost.stopAll()
             // code154: final checkpoint — a stop or a newer start issued while
             // this preparation was waiting must never reach the engine.
             if (seq != transitionCurrent()) {
@@ -340,10 +276,9 @@ object ConnectionCoordinator {
                 CoreProcessHost.stopAll()
                 return
             }
-            val activeEngineId = io.otared.core.engine.EngineManager.engineIdFromCorePref(coreEngine)
             io.otared.core.engine.EngineManager.setCoordinatorState(
                 io.otared.core.engine.CoordinatorState.CONNECTING,
-                activeEngineId,
+                requestedEngineId,
             )
             OtaredVpnService.start(context)
             ConnectionHistory.record(

@@ -32,6 +32,7 @@ enum class EngineRuntimeStatus {
     AVAILABLE,
     ENABLED,
     DISABLED,
+    COMING_SOON,
     UNSUPPORTED,
     INITIALIZATION_FAILED,
     OPERATIONAL,
@@ -80,6 +81,7 @@ data class ManagedEngineInfo(
     val configStatusFa: String,
     val lastError: String? = null,
     val logs: List<String> = emptyList(),
+    val comingSoon: Boolean = false,
 )
 
 /** Result of resolving the user-selected engine — NEVER silently substitutes another engine. */
@@ -113,6 +115,7 @@ object EngineManager {
         val canToggle: Boolean,
         val selectableAsProxyCore: Boolean,
         val defaultEnabled: Boolean,
+        val comingSoon: Boolean = false,
         var binaryInstalled: Boolean,
         var enabled: Boolean,
         var runtimeOverride: EngineRuntimeStatus? = null,
@@ -122,6 +125,7 @@ object EngineManager {
         val logRing: ArrayDeque<String> = ArrayDeque(),
     ) {
         fun effectiveStatus(): EngineRuntimeStatus = when {
+            comingSoon -> EngineRuntimeStatus.COMING_SOON
             !canToggle -> EngineRuntimeStatus.UNSUPPORTED
             !enabled -> EngineRuntimeStatus.DISABLED
             !binaryInstalled -> EngineRuntimeStatus.INITIALIZATION_FAILED
@@ -142,8 +146,9 @@ object EngineManager {
             status = effectiveStatus(),
             configStatusEn = configStatusEn,
             configStatusFa = configStatusFa,
-            lastError = lastError,
+            lastError = if (comingSoon) null else lastError,
             logs = logRing.toList(),
+            comingSoon = comingSoon,
         )
     }
 
@@ -165,6 +170,22 @@ object EngineManager {
     private fun resetDefaultsLocked() {
         slots.clear()
         val defs = listOf(
+            // ===== Production Release Active Cores (v2.2.0): ONLY sing-box, OpenVPN, WireGuard =====
+            EngineSlot(
+                id = EngineId.SINGBOX,
+                category = EngineCategory.CORE_ENGINE,
+                displayNameEn = "sing-box",
+                displayNameFa = "sing-box",
+                coreVersion = "sing-box 1.14.x (libbox)",
+                canToggle = true,
+                selectableAsProxyCore = true,
+                defaultEnabled = true,
+                comingSoon = false,
+                binaryInstalled = true,
+                enabled = true,
+                configStatusEn = "Primary proxy engine (VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC)",
+                configStatusFa = "هسته اصلی پروکسی (VLESS، VMess، Trojan، Shadowsocks، Hysteria2، TUIC)",
+            ),
             EngineSlot(
                 id = EngineId.OPENVPN,
                 category = EngineCategory.CORE_ENGINE,
@@ -174,6 +195,7 @@ object EngineManager {
                 canToggle = true,
                 selectableAsProxyCore = false,
                 defaultEnabled = true,
+                comingSoon = false,
                 binaryInstalled = true,
                 enabled = true,
                 configStatusEn = ".ovpn profiles (dedicated tab)",
@@ -188,81 +210,76 @@ object EngineManager {
                 canToggle = true,
                 selectableAsProxyCore = false,
                 defaultEnabled = true,
+                comingSoon = false,
                 binaryInstalled = true,
                 enabled = true,
-                configStatusEn = "wg-quick profiles (dedicated tab)",
-                configStatusFa = "پروفایل‌های wg-quick (تب اختصاصی)",
+                configStatusEn = "wg-quick & wg:// profiles (dedicated tab)",
+                configStatusFa = "پروفایل‌های wg-quick و wg:// (تب اختصاصی)",
+            ),
+            // ===== Future / Upcoming Engines (Disabled in v2.2.0 Release — No binaries bundled) =====
+            EngineSlot(
+                id = EngineId.AETHER,
+                category = EngineCategory.CORE_ENGINE,
+                displayNameEn = "Aether",
+                displayNameFa = "Aether",
+                coreVersion = "Coming Soon",
+                canToggle = false,
+                selectableAsProxyCore = false,
+                defaultEnabled = false,
+                comingSoon = true,
+                binaryInstalled = false,
+                enabled = false,
+                configStatusEn = "Under development — coming in a future update",
+                configStatusFa = "در حال توسعه — در به‌روزرسانی‌های آینده",
+                lastError = null,
             ),
             EngineSlot(
-                id = EngineId.SINGBOX,
-                category = EngineCategory.CORE_ENGINE,
-                displayNameEn = "sing-box (OT)",
-                displayNameFa = "sing-box (OT)",
-                coreVersion = "sing-box 1.14.x (libbox)",
-                canToggle = true,
-                selectableAsProxyCore = true,
-                defaultEnabled = true,
-                binaryInstalled = true,
-                enabled = true,
-                configStatusEn = "Primary TUN & proxy engine (VLESS, VMess, Trojan, SS, Hy2, TUIC)",
-                configStatusFa = "موتور اصلی TUN و پروکسی (VLESS، VMess، Trojan، SS، Hy2، TUIC)",
+                id = EngineId.PSIPHON,
+                category = EngineCategory.TRANSPORT_PROVIDER,
+                displayNameEn = "Psiphon",
+                displayNameFa = "Psiphon",
+                coreVersion = "Coming Soon",
+                canToggle = false,
+                selectableAsProxyCore = false,
+                defaultEnabled = false,
+                comingSoon = true,
+                binaryInstalled = false,
+                enabled = false,
+                configStatusEn = "Under development — coming in a future update",
+                configStatusFa = "در حال توسعه — در به‌روزرسانی‌های آینده",
+                lastError = null,
+            ),
+            EngineSlot(
+                id = EngineId.TOR,
+                category = EngineCategory.TRANSPORT_PROVIDER,
+                displayNameEn = "Tor / Arti",
+                displayNameFa = "Tor / Arti",
+                coreVersion = "Coming Soon",
+                canToggle = false,
+                selectableAsProxyCore = false,
+                defaultEnabled = false,
+                comingSoon = true,
+                binaryInstalled = false,
+                enabled = false,
+                configStatusEn = "Under development — coming in a future update",
+                configStatusFa = "در حال توسعه — در به‌روزرسانی‌های آینده",
+                lastError = null,
             ),
             EngineSlot(
                 id = EngineId.V2FLY,
                 category = EngineCategory.CORE_ENGINE,
                 displayNameEn = "v2fly",
                 displayNameFa = "v2fly",
-                coreVersion = "Not bundled",
+                coreVersion = "Coming Soon",
                 canToggle = false,
                 selectableAsProxyCore = false,
                 defaultEnabled = false,
+                comingSoon = true,
                 binaryInstalled = false,
                 enabled = false,
-                configStatusEn = "Unsupported — use sing-box (OT) for VLESS/VMess/Trojan/SS",
-                configStatusFa = "پشتیبانی نمی‌شود — از sing-box (OT) استفاده کنید",
-                lastError = "v2fly-core is not bundled in this build",
-            ),
-            EngineSlot(
-                id = EngineId.AETHER,
-                category = EngineCategory.CORE_ENGINE,
-                displayNameEn = "Aether",
-                displayNameFa = "Aether",
-                coreVersion = "Aether (AGPL-3.0)",
-                canToggle = true,
-                selectableAsProxyCore = true,
-                defaultEnabled = true,
-                binaryInstalled = false, // probed lazily against nativeLibraryDir
-                enabled = true,
-                configStatusEn = "WARP/MASQUE local SOCKS5 (127.0.0.1:1819)",
-                configStatusFa = "تونل WARP/MASQUE روی SOCKS5 محلی (1819)",
-            ),
-            EngineSlot(
-                id = EngineId.PSIPHON,
-                category = EngineCategory.TRANSPORT_PROVIDER,
-                displayNameEn = "Psiphon (Transport)",
-                displayNameFa = "Psiphon (انتقال‌دهنده)",
-                coreVersion = "psiphon-tunnel-core via Aether (GPL-3.0)",
-                canToggle = true,
-                selectableAsProxyCore = true,
-                defaultEnabled = true,
-                binaryInstalled = false, // probed lazily against nativeLibraryDir
-                enabled = true,
-                configStatusEn = "Transport via Aether (--psiphon-only + overlay DNS)",
-                configStatusFa = "انتقال‌دهنده از طریق Aether (--psiphon-only)",
-            ),
-            EngineSlot(
-                id = EngineId.TOR,
-                category = EngineCategory.TRANSPORT_PROVIDER,
-                displayNameEn = "Tor / Arti (Transport)",
-                displayNameFa = "Tor / Arti (انتقال‌دهنده)",
-                coreVersion = "Arti embedded in Aether (--tor-only)",
-                canToggle = true,
-                selectableAsProxyCore = true,
-                defaultEnabled = false, // opt-in transport provider
-                binaryInstalled = false, // probed lazily against libaether.so
-                enabled = false,
-                configStatusEn = "Direct Tor transport via Aether (bridges need lyrebird)",
-                configStatusFa = "انتقال‌دهنده Tor مستقیم از طریق Aether",
+                configStatusEn = "Under development — coming in a future update",
+                configStatusFa = "در حال توسعه — در به‌روزرسانی‌های آینده",
+                lastError = null,
             ),
         )
         defs.forEach { slots[it.id] = it }
@@ -408,6 +425,13 @@ object EngineManager {
                 "Unknown engine: ${requested.name}",
                 "موتور ناشناخته: ${requested.name}",
             )
+        if (slot.comingSoon) {
+            return@synchronized EngineSelectionResult.Rejected(
+                requested,
+                "This engine is under development and will be added to OtaredVPN in future updates.",
+                "این هسته در حال توسعه است و در به‌روزرسانی‌های آینده به OtaredVPN اضافه خواهد شد.",
+            )
+        }
         if (!slot.canToggle) {
             return@synchronized EngineSelectionResult.Rejected(
                 requested,
@@ -432,14 +456,16 @@ object EngineManager {
         EngineSelectionResult.Ready(requested)
     }
 
-    /** Maps a persisted SettingsRepository coreEngine string to its [EngineId]. Legacy "XRAY" migrates safely to SINGBOX. */
-    fun engineIdFromCorePref(pref: String?): EngineId = when (pref?.uppercase()) {
-        CoreProcessSpec.ENGINE_AETHER -> EngineId.AETHER
-        CoreProcessSpec.ENGINE_PSIPHON -> EngineId.PSIPHON
-        CoreProcessSpec.ENGINE_TOR -> EngineId.TOR
-        CoreProcessSpec.ENGINE_V2FLY -> EngineId.V2FLY
-        else -> EngineId.SINGBOX
-    }
+    /** Active production engines in v2.2.0: ONLY sing-box, OpenVPN, and WireGuard. */
+    fun activeProductionEngines(): List<ManagedEngineInfo> =
+        _engines.value.filter { !it.comingSoon && it.canToggle }
+
+    /** Future/upcoming engines listed in dimmed Coming Soon state (never runnable). */
+    fun upcomingEngines(): List<ManagedEngineInfo> =
+        _engines.value.filter { it.comingSoon }
+
+    /** Maps a persisted SettingsRepository coreEngine string to its active [EngineId]. Legacy/future prefs migrate safely to SINGBOX. */
+    fun engineIdFromCorePref(pref: String?): EngineId = EngineId.SINGBOX
 
     /** Test hook to restore clean initial state between unit tests. */
     fun resetForTest() = synchronized(lock) {

@@ -122,22 +122,25 @@ object SettingsRepository {
         blockQuic = prefs[booleanPreferencesKey("blockQuic")] ?: false
         animations = prefs[booleanPreferencesKey("animations")] ?: true
         val rawCoreEngine = prefs[stringPreferencesKey("coreEngine")] ?: "SINGBOX"
-        val needsXrayMigration = rawCoreEngine.equals("XRAY", ignoreCase = true) ||
+        // v2.2.0 Production Release Policy: ONLY sing-box, OpenVPN, and WireGuard are active.
+        // Safely migrate any persisted legacy/coming-soon proxy core preference (XRAY, AETHER,
+        // PSIPHON, TOR, AUTO, V2FLY) to SINGBOX and clean up obsolete keys.
+        val needsCoreMigration = !rawCoreEngine.equals("SINGBOX", ignoreCase = true) ||
             prefs.contains(stringPreferencesKey("xrayDialMode")) ||
-            prefs.contains(booleanPreferencesKey("engineEnabled_XRAY"))
-        coreEngine = if (rawCoreEngine.equals("XRAY", ignoreCase = true)) "SINGBOX" else rawCoreEngine
-        if (needsXrayMigration) {
+            prefs.contains(booleanPreferencesKey("engineEnabled_XRAY")) ||
+            prefs.contains(stringPreferencesKey("cachedBestCore"))
+        coreEngine = "SINGBOX"
+        if (needsCoreMigration) {
             runCatching {
                 context.dataStore.edit { p ->
-                    if (rawCoreEngine.equals("XRAY", ignoreCase = true)) {
-                        p[stringPreferencesKey("coreEngine")] = "SINGBOX"
-                    }
+                    p[stringPreferencesKey("coreEngine")] = "SINGBOX"
+                    p.remove(stringPreferencesKey("cachedBestCore"))
                     p.remove(stringPreferencesKey("xrayDialMode"))
                     p.remove(booleanPreferencesKey("engineEnabled_XRAY"))
                 }
             }
         }
-        cachedBestCore = prefs[stringPreferencesKey("cachedBestCore")]
+        cachedBestCore = null
         allowPlaintextVlessTrojan = prefs[booleanPreferencesKey("allowPlaintextVlessTrojan")] ?: false
         aetherMasqueSni = prefs[stringPreferencesKey("aetherMasqueSni")]
             ?: io.otared.core.engine.CoreProcessSpec.AETHER_DEFAULT_MASQUE_SNI
@@ -210,8 +213,9 @@ object SettingsRepository {
     }
 
     suspend fun setCoreEngine(context: Context, engineId: String) {
-        context.dataStore.edit { it[stringPreferencesKey("coreEngine")] = engineId }
-        coreEngine = engineId
+        val safe = if (engineId.equals("SINGBOX", ignoreCase = true)) "SINGBOX" else return
+        context.dataStore.edit { it[stringPreferencesKey("coreEngine")] = safe }
+        coreEngine = safe
     }
 
     suspend fun resetEngineSettings(context: Context, id: io.otared.core.engine.EngineId) {

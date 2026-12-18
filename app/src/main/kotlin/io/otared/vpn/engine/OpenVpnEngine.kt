@@ -77,6 +77,9 @@ object OpenVpnEngine {
     private val _lastError = MutableStateFlow<String?>(null)
     val lastError: StateFlow<String?> = _lastError
 
+    private val _lastDisconnectCause = MutableStateFlow(io.otared.core.engine.DisconnectCause.NONE)
+    val lastDisconnectCause: StateFlow<io.otared.core.engine.DisconnectCause> = _lastDisconnectCause
+
     @Volatile
     var activeProfile: OvpnProfile? = null
         private set
@@ -419,15 +422,36 @@ object OpenVpnEngine {
                     )
                     return
                 }
-                val droppedUnexpectedly = wasConnected && !userStopRequested
+                val currentCause = _lastDisconnectCause.value
+                val nonRetryableFailure = concurrentRejectHandled ||
+                    _authState.value == AuthState.FAILED ||
+                    (currentCause != io.otared.core.engine.DisconnectCause.NONE &&
+                        io.otared.core.engine.DisconnectWarningPolicy.isNonRetryable(currentCause))
+                val resolvedCause = when {
+                    userStopRequested -> io.otared.core.engine.DisconnectCause.USER_STOP
+                    concurrentRejectHandled -> io.otared.core.engine.DisconnectCause.CONCURRENT_SESSION
+                    _authState.value == AuthState.FAILED -> io.otared.core.engine.DisconnectCause.AUTH_FAILURE
+                    currentCause != io.otared.core.engine.DisconnectCause.NONE -> currentCause
+                    wasConnected -> io.otared.core.engine.DisconnectCause.SERVER_CLOSED
+                    else -> io.otared.core.engine.DisconnectCause.SERVER_UNREACHABLE
+                }
+                _lastDisconnectCause.value = resolvedCause
+                val droppedUnexpectedly = wasConnected && !userStopRequested && !nonRetryableFailure
                 // v2.9.19 audit fix: capture the profile BEFORE finishSession()
                 // nulls it — maybeReconnectAfterDrop() used to hit the null
                 // guard and the whole smart-reconnect path was unreachable.
                 val profileAtDrop = activeProfile
+                val preserveAuthFailure = _authState.value == AuthState.FAILED
+                val savedAuthMsg = _authMessage.value
                 finishSession()
+                if (preserveAuthFailure) {
+                    _authState.value = AuthState.FAILED
+                    _authMessage.value = savedAuthMsg
+                }
                 EngineLog.step(
                     OtaredApplication.instance,
-                    if (droppedUnexpectedly) "ovpn: session ended — UNEXPECTED drop" else "ovpn: session ended",
+                    if (droppedUnexpectedly) "ovpn: session ended — UNEXPECTED drop (cause=${resolvedCause.name})"
+                    else "ovpn: session ended (cause=${resolvedCause.name})",
                 )
                 _state.value = OvpnState.DISCONNECTED
                 // v95 ZOMBIE KILL: a non-user end (honest failure, dead core)
@@ -438,12 +462,20 @@ object OpenVpnEngine {
                 // already stops it in disconnect(), and a planned restart
                 // returns earlier above.
                 if (!userStopRequested) {
-                    EngineLog.step(OtaredApplication.instance, "ovpn: stopping & reaping :openvpn after a non-user session end (zombie guard, v156)")
-                    stopAndReapOvpnCoreAsync("non-user session end")
+                    EngineLog.step(OtaredApplication.instance, "ovpn: stopping & reaping :openvpn after a non-user session end (cause=${resolvedCause.name}, v160)")
+                    stopAndReapOvpnCoreAsync("non-user session end (${resolvedCause.name})")
                 }
                 if (droppedUnexpectedly) {
                     wasConnected = false
+                    runCatching {
+                        NotificationManagerCompatSafe.unexpectedDisconnectNotice(
+                            OtaredApplication.instance,
+                            resolvedCause.name,
+                        )
+                    }
                     maybeReconnectAfterDrop(capturedProfile = profileAtDrop)
+                } else {
+                    wasConnected = false
                 }
             }
             else -> {
@@ -1278,27 +1310,36 @@ object OpenVpnEngine {
             if (concurrent) {
                 if (concurrentRejectHandled) return
                 concurrentRejectHandled = true
+                // v2.2.0 ROOT-CAUSE FIX: clear wasConnected, record CONCURRENT_SESSION,
+                // finishSession() cleanly, and REAP :openvpn (unbind BIND_AUTO_CREATE +
+                // stop + kill survivor) so no zombie PID lingers and maybeReconnectAfterDrop
+                // NEVER fires a colliding reconnect storm.
+                wasConnected = false
+                _lastDisconnectCause.value = io.otared.core.engine.DisconnectCause.CONCURRENT_SESSION
                 EngineLog.step(
                     OtaredApplication.instance,
-                    "ovpn: server rejected the session as ALREADY ACTIVE — stopping immediately, no retries/probes/failover (v115)",
+                    "ovpn: server rejected the session as ALREADY ACTIVE — stopping & reaping :openvpn immediately, no reconnect loop (v160)",
                 )
-                _authMessage.value = CONCURRENT_SESSION_MESSAGE
-                _lastError.value = CONCURRENT_SESSION_MESSAGE
-                _authState.value = AuthState.FAILED
                 reconnectJob?.cancel()
                 watchdogJob?.cancel()
                 plannedRestart = false
-                if (_state.value != OvpnState.DISCONNECTED) {
-                    _state.value = OvpnState.DISCONNECTING
-                    stopOvpnCore()
-                    _state.value = OvpnState.DISCONNECTED
-                }
+                val profileName = activeProfile?.name ?: "OpenVPN"
+                finishSession()
+                _authMessage.value = CONCURRENT_SESSION_MESSAGE
+                _lastError.value = CONCURRENT_SESSION_MESSAGE
+                _authState.value = AuthState.FAILED
+                _state.value = OvpnState.DISCONNECTED
+                stopAndReapOvpnCoreAsync("concurrent session rejected")
                 SecurityEventLog.shared(OtaredApplication.instance).record(
                     "OPENVPN_FAIL", "concurrent-session rejection (server: user already active)",
                 )
-                ConnectionHistory.record("OPENVPN", activeProfile?.name ?: "OpenVPN", "ERROR", CONCURRENT_SESSION_MESSAGE)
+                ConnectionHistory.record("OPENVPN", profileName, "ERROR", CONCURRENT_SESSION_MESSAGE)
                 return
             }
+            // Generic AUTH_FAILED (wrong username/password): stop auto-reconnect loops cleanly.
+            wasConnected = false
+            _lastDisconnectCause.value = io.otared.core.engine.DisconnectCause.AUTH_FAILURE
+            reconnectJob?.cancel()
             if (_authState.value == AuthState.PENDING) {
                 _authState.value = AuthState.FAILED
                 EngineLog.step(OtaredApplication.instance, "ovpn: auth FAILED witnessed in the core's own log (v114)")
@@ -1512,6 +1553,9 @@ object OpenVpnEngine {
                             // v110: translate the two decisive core errors into
                             // plain words the next report (and the user) can act on.
                             if (txt.contains("CERT_VERIFY_FAIL")) {
+                                _lastDisconnectCause.value = io.otared.core.engine.DisconnectCause.CERT_ERROR
+                                wasConnected = false
+                                reconnectJob?.cancel()
                                 val pinnedNow = activeProfile
                                 EngineLog.step(
                                     OtaredApplication.instance,
@@ -1793,8 +1837,7 @@ object OpenVpnEngine {
         // and if it never frees, fail honestly instead of crashing.
         run {
             val wgOwns = io.otared.vpn.engine.ConnectionCoordinator.wireGuardOwnsTun()
-            val svcHolds = EngineController.serviceStatus.value == ServiceStatus.STARTED ||
-                EngineController.serviceStatus.value == ServiceStatus.STARTING
+            val svcHolds = EngineController.serviceStatus.value != ServiceStatus.STOPPED
             if (wgOwns || svcHolds) {
                 scope.launch {
                     EngineLog.step(context, "ovpn: another engine holds the TUN — single-TUN arbitration before connect (v120)")
@@ -1826,6 +1869,7 @@ object OpenVpnEngine {
             return
         }
         _lastError.value = null
+        _lastDisconnectCause.value = io.otared.core.engine.DisconnectCause.NONE
         userStopRequested = false
         reconnectJob?.cancel()
         _state.value = OvpnState.PREPARING
@@ -2380,16 +2424,16 @@ object OpenVpnEngine {
                 arrayOf<String>(),
             )
         }
-        // v2.9.9: the library rebuilds its IVPNService stub + callback list on
-        // EVERY start intent, so any callback registered before the start is
-        // orphaned. Rebind 2.5s later (after the service ran
-        // initDependencies from the START) to re-register into the LIVE list —
-        // instant stateChanged + trafficUpdate again.
+        // v2.2.0 STABILITY FIX: Only rebind the state listener at t+2.5s if NO core
+        // event has arrived yet (blind binder). If the core already reported events or
+        // reached CONNECTED, unbinding a BIND_AUTO_CREATE connection on Android 16 /
+        // HyperOS can disturb a live session.
         val rebindSession = sessionSeq
         scope.launch {
             kotlinx.coroutines.delay(2_500)
             if (sessionSeq == rebindSession && !userStopRequested &&
-                _state.value in setOf(OvpnState.CONNECTING, OvpnState.ESTABLISHING_TUNNEL, OvpnState.VERIFYING_CONNECTION, OvpnState.CONNECTED)
+                firstCoreEventAt == 0L &&
+                _state.value in setOf(OvpnState.CONNECTING, OvpnState.ESTABLISHING_TUNNEL)
             ) {
                 OtaredApplication.instance.rebindOvpnStateListener()
             }
@@ -2652,6 +2696,7 @@ object OpenVpnEngine {
             surfaceCoreErrors("user stop during connecting")
         }
         userStopRequested = true
+        _lastDisconnectCause.value = io.otared.core.engine.DisconnectCause.USER_STOP
         SessionRestore.clear(OtaredApplication.instance)
         reconnectJob?.cancel()
         egressWitnessJob?.cancel()

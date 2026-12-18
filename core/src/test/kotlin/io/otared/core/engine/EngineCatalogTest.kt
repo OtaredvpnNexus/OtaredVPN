@@ -11,44 +11,32 @@ import org.junit.Test
 class EngineCatalogTest {
 
     @Test
-    fun `exactly the six real engines and transports are IMPLEMENTED`() {
+    fun `exactly the three production engines are IMPLEMENTED in v2_2_0`() {
         assertEquals(
             listOf(
                 EngineCatalog.SINGBOX,
                 EngineCatalog.WIREGUARD,
                 EngineCatalog.OPENVPN,
-                EngineCatalog.AETHER,
-                EngineCatalog.PSIPHON,
-                EngineCatalog.TOR,
             ),
             EngineCatalog.implemented().map { it.id },
         )
     }
 
     @Test
-    fun `aether and psiphon are IMPLEMENTED with pinned-APK provenance in v134`() {
-        val aether = EngineCatalog.byId(EngineCatalog.AETHER)!!
-        assertEquals(EngineAvailability.IMPLEMENTED, aether.availability)
-        assertTrue(aether.provenance!!.artifactPolicy.contains("2.4.1-P76"))
-        assertTrue(aether.integrationNote.contains("IMPLEMENTED"))
-        val psiphon = EngineCatalog.byId(EngineCatalog.PSIPHON)!!
-        assertEquals(EngineAvailability.IMPLEMENTED, psiphon.availability)
-        assertTrue(psiphon.provenance!!.repoUrl.contains("Psiphon-Labs"))
-        assertTrue(psiphon.integrationNote.contains("scope change"))
-    }
-
-    @Test
-    fun `v2fly is UNAVAILABLE_TECHNICAL and xray is removed`() {
+    fun `aether psiphon tor and v2fly are UNAVAILABLE_TECHNICAL Coming Soon in v2_2_0`() {
+        for (id in listOf(EngineCatalog.AETHER, EngineCatalog.PSIPHON, EngineCatalog.TOR, EngineCatalog.V2FLY)) {
+            val entry = EngineCatalog.byId(id)!!
+            assertEquals(EngineAvailability.UNAVAILABLE_TECHNICAL, entry.availability)
+            assertTrue(entry.blockerEn.contains("under development"))
+            assertTrue(entry.blockerFa.contains("در حال توسعه"))
+            assertNull(EngineCatalog.runtimeAvailability(id))
+            assertNotNull(entry.provenance)
+        }
         assertNull(EngineCatalog.byId("XRAY"))
-        val v2fly = EngineCatalog.byId(EngineCatalog.V2FLY)!!
-        assertEquals(EngineAvailability.UNAVAILABLE_TECHNICAL, v2fly.availability)
-        assertTrue(v2fly.blockerEn.contains("sing-box"))
-        assertTrue(v2fly.blockerFa.contains("sing-box"))
-        assertNotNull(v2fly.provenance)
     }
 
     @Test
-    fun `no engine is scope-excluded anymore in v134 - the scope bucket is empty`() {
+    fun `no engine is scope-excluded - the scope bucket is empty`() {
         assertTrue(EngineCatalog.unsupported().isEmpty())
     }
 
@@ -65,19 +53,11 @@ class EngineCatalogTest {
     }
 
     @Test
-    fun `runtimeAvailability is null for the only non-implemented engine - never a fake false`() {
+    fun `runtimeAvailability is null for every Coming Soon engine - never a fake false`() {
+        assertNull(EngineCatalog.runtimeAvailability(EngineCatalog.AETHER))
+        assertNull(EngineCatalog.runtimeAvailability(EngineCatalog.PSIPHON))
+        assertNull(EngineCatalog.runtimeAvailability(EngineCatalog.TOR))
         assertNull(EngineCatalog.runtimeAvailability(EngineCatalog.V2FLY))
-    }
-
-    @Test
-    fun `v134 cores have runtime probes that honestly report false with an empty registry`() {
-        EngineRegistry.clear()
-        try {
-            assertEquals(false, EngineCatalog.runtimeAvailability(EngineCatalog.AETHER))
-            assertEquals(false, EngineCatalog.runtimeAvailability(EngineCatalog.PSIPHON))
-        } finally {
-            EngineRegistry.clear()
-        }
     }
 
     @Test
@@ -106,8 +86,8 @@ class EngineCatalogTest {
         val s = EngineCatalog.summaryLine()
         assertFalse(s.contains('\n'))
         assertTrue(s.contains("IMPLEMENTED"))
-        assertTrue(s.contains("v2fly UNAVAILABLE(technical)"))
-        assertTrue(s.contains("aether") && s.contains("psiphon") && s.contains("tor"))
+        assertTrue(s.contains("UNAVAILABLE(technical)"))
+        assertTrue(s.contains("aether") && s.contains("psiphon") && s.contains("tor") && s.contains("v2fly"))
         assertFalse(s.contains("xray"))
         assertFalse(s.contains("UNSUPPORTED(scope)"))
         // no credentials ever live in catalog text

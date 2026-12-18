@@ -151,6 +151,7 @@ object JsonConfigParser {
             Transport.HTTPUPGRADE, Transport.XHTTP -> {
                 s.wsPath = str(transport ?: JsonObject(emptyMap()), "path")
                 s.wsHost = str(transport ?: JsonObject(emptyMap()), "host")
+                if (s.transport == Transport.XHTTP) s.unsupportedTransport = "xhttp"
             }
             Transport.H2 -> {
                 s.httpPath = str(transport ?: JsonObject(emptyMap()), "path")

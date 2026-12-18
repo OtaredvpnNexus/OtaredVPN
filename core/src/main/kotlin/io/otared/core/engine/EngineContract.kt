@@ -2,7 +2,9 @@ package io.otared.core.engine
 
 import io.otared.core.model.ConfigType
 import io.otared.core.model.ConnectionPhase
+import io.otared.core.parser.ClashYamlParser
 import io.otared.core.parser.ConfigSniffer
+import io.otared.core.parser.JsonConfigParser
 import io.otared.core.parser.LinkParser
 import io.otared.core.parser.OpenVpnConfParser
 import io.otared.core.parser.WireguardConfParser
@@ -213,7 +215,10 @@ object EngineValidator {
                     },
                 )
             ConfigSniffer.Kind.JSON_CONFIG ->
-                runCatching { XrayJsonParser.parse(text) }.fold(
+                runCatching {
+                    val xray = runCatching { XrayJsonParser.parse(text) }.getOrDefault(emptyList())
+                    if (xray.isNotEmpty()) xray else JsonConfigParser.parse(text)
+                }.fold(
                     onSuccess = { configs ->
                         if (configs.isEmpty()) {
                             ValidationOutcome.Invalid(
@@ -225,6 +230,22 @@ object EngineValidator {
                     },
                     onFailure = {
                         ValidationOutcome.Invalid(it.message ?: "malformed JSON configuration", FORMAT_HINT)
+                    },
+                )
+            ConfigSniffer.Kind.CLASH_YAML ->
+                runCatching { ClashYamlParser.parse(text) }.fold(
+                    onSuccess = { result ->
+                        if (result.configs.isEmpty()) {
+                            ValidationOutcome.Invalid(
+                                result.skipped.firstOrNull() ?: "no importable proxy found in Clash YAML",
+                                FORMAT_HINT,
+                            )
+                        } else {
+                            ValidationOutcome.Valid(EngineId.SINGBOX, result.configs.first().type.displayName)
+                        }
+                    },
+                    onFailure = {
+                        ValidationOutcome.Invalid(it.message ?: "malformed Clash YAML configuration", FORMAT_HINT)
                     },
                 )
         }

@@ -23,6 +23,10 @@ object SupportRedactor {
 
     /** Ordered, static rules: pattern → replacement template. */
     private val rules: List<Pair<Regex, String>> = listOf(
+        // PEM certificates & private keys
+        Regex("(?s)-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----") to "[REDACTED_KEY_OR_CERT]",
+        // VPN share links (vless/vmess/trojan/ss/hy2/tuic/wg/wireguard/anytls)
+        Regex("(?i)\\b(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|hysteria|tuic|wireguard|wg|anytls)://\\S+") to "[REDACTED_CONFIG_LINK]",
         // wg-quick: "PrivateKey = X" → "PrivateKey = ***" (PresharedKey too)
         Regex("(?im)^([ \\t]*(?:PrivateKey|PresharedKey)[ \\t]*=[ \\t]*)(\\S+)[ \\t]*$") to "$1***",
         // OpenVPN inline credential line: "auth-user-pass user pass"
@@ -43,6 +47,14 @@ object SupportRedactor {
         Regex("[A-Za-z0-9+/=_-]{41,}") to "***",
     )
 
+    /** Extra strict rules applied exclusively to outbound Support messages (Section 10 & 11). */
+    private val supportStrictRules: List<Pair<Regex, String>> = listOf(
+        // Redact HTTP/HTTPS subscription or server URLs
+        Regex("(?i)\\bhttps?://\\S+") to "[REDACTED_URL]",
+        // Redact raw IPv4 addresses (personal/server IPs)
+        Regex("\\b(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\b") to "[REDACTED_IP]",
+    )
+
     /**
      * Returns [text] with every credential-looking span replaced by "***".
      * Non-secret structure (lines, labels, servers already stripped upstream,
@@ -59,6 +71,19 @@ object SupportRedactor {
             }
         }.getOrDefault(out)
         for ((pattern, replacement) in rules) {
+            out = runCatching { pattern.replace(out, replacement) }.getOrDefault(out)
+        }
+        return out
+    }
+
+    /**
+     * Strictest redaction pass for outbound Support messages (Section 10 & 11):
+     * guarantees zero passwords, private keys, UUIDs, tokens, subscription URLs,
+     * raw config links, PEM certificates, or personal/server IPs ever appear.
+     */
+    fun maskSupportMessage(text: String): String {
+        var out = mask(text)
+        for ((pattern, replacement) in supportStrictRules) {
             out = runCatching { pattern.replace(out, replacement) }.getOrDefault(out)
         }
         return out

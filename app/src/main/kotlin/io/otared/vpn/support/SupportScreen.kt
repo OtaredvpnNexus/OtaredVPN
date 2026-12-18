@@ -167,16 +167,16 @@ fun SupportScreen(onClose: () -> Unit, onBack: (() -> Unit)? = null) {
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            // v2.9.23 (73): clipboard-only fallback — Telegram may be missing
-            // or the deep link may not prefill on some builds; the message is
-            // always on the clipboard and can be pasted anywhere.
+            // v2.9.23 / v2.2.0: clipboard-only fallback — Telegram may be missing
+            // or the deep link may not prefill on some builds; the safe redacted
+            // message is always on the clipboard and can be pasted anywhere.
             OutlinedButton(
                 enabled = !busy,
                 onClick = {
                     busy = true
                     scope.launch {
                         runCatching {
-                            val message = SupportMessages.buildMessage(context, SupportMessages.Topic.SEND_LOGS, issueText)
+                            val message = SupportMessages.buildMessage(context, SupportMessages.Topic.CONNECTION_ISSUE, issueText)
                             clipboard.setText(AnnotatedString(message))
                             context.getString(R.string.support_status_copied_only)
                         }.onSuccess { statusLine = it }

@@ -13,6 +13,8 @@
     <string name="status_starting">Connecting to %1$s…</string>
     <string name="status_connected">Connected to %1$s</string>
     <string name="notif_connected">VPN is active</string>
+    <string name="notif_disconnect_warning_10s">Your VPN connection will disconnect in 10 seconds.</string>
+    <string name="notif_unexpected_disconnect">VPN disconnected unexpectedly (%1$s).</string>
     <string name="notif_alert">Connection alert</string>
     <string name="disconnect">Disconnect</string>
 
@@ -595,8 +597,8 @@
     <string name="support_autosend_note">Messages are never sent automatically — review and press Send yourself.</string>
     <string name="back">Back</string>
     <string name="close_btn">Close</string>
-    <string name="support_status_copied">Message copied — paste it in Telegram and press Send</string>
-    <string name="support_status_no_tg">Telegram not found — text is on your clipboard, send it to @%1$s</string>
+    <string name="support_status_copied">Message copied and ready to send — paste it in Telegram and press Send</string>
+    <string name="support_status_no_tg">Message copied and ready to send — Telegram not found, send it to @%1$s</string>
     <string name="topic_send_logs_title">Send Logs</string>
     <string name="topic_send_logs_subtitle">Engine error and status report for diagnostics</string>
     <string name="topic_request_traffic_title">Request Traffic</string>
@@ -605,6 +607,30 @@
     <string name="topic_receive_gift_subtitle">Bonus and promotional account traffic</string>
     <string name="topic_add_user_title">Add User</string>
     <string name="topic_add_user_subtitle">Guidance for a new user or device</string>
+    <string name="topic_connection_issue_title">Connection Issue</string>
+    <string name="topic_connection_issue_subtitle">Cannot connect or tunnel does not pass traffic</string>
+    <string name="topic_auto_disconnect_title">Automatic VPN Disconnect</string>
+    <string name="topic_auto_disconnect_subtitle">VPN disconnects unexpectedly during use</string>
+    <string name="topic_slow_speed_title">Slow Speed</string>
+    <string name="topic_slow_speed_subtitle">High latency or low throughput while connected</string>
+    <string name="topic_config_import_title">Config Import Issue</string>
+    <string name="topic_config_import_subtitle">Error importing share link, file, QR, or subscription</string>
+    <string name="topic_openvpn_issue_title">OpenVPN Issue</string>
+    <string name="topic_openvpn_issue_subtitle">Problem connecting or staying connected on OpenVPN</string>
+    <string name="topic_wireguard_issue_title">WireGuard Issue</string>
+    <string name="topic_wireguard_issue_subtitle">Problem with WireGuard tunnel handshake or traffic</string>
+    <string name="topic_singbox_issue_title">sing-box Issue</string>
+    <string name="topic_singbox_issue_subtitle">Problem with VLESS, VMess, Trojan, Shadowsocks, or Hy2</string>
+    <string name="topic_dns_error_title">DNS Error</string>
+    <string name="topic_dns_error_subtitle">Websites fail to resolve or DNS lookup times out</string>
+    <string name="topic_battery_issue_title">Battery Consumption Issue</string>
+    <string name="topic_battery_issue_subtitle">High battery usage or device warmth</string>
+    <string name="topic_app_issue_title">Application Issue</string>
+    <string name="topic_app_issue_subtitle">UI bug, crash, or unexpected app behavior</string>
+    <string name="topic_guidance_title">Request Guidance</string>
+    <string name="topic_guidance_subtitle">Help setting up or choosing the right engine</string>
+    <string name="topic_other_title">Other</string>
+    <string name="topic_other_subtitle">Any other question or feedback for support</string>
 
     <!-- v2.9.23 (73): Support screen — free-text issue + clipboard-only fallback -->
     <string name="support_issue_label">Describe the issue (optional)</string>
@@ -681,7 +707,11 @@
     <!-- v155: Engine Management (Otared Multi-Engine integration) -->
     <string name="engine_mgmt_title">Engine Management</string>
     <string name="engine_mgmt_subtitle">Default proxy core: %1$s · Coordinator: %2$s</string>
-    <string name="engine_section_cores">Core Engines</string>
+    <string name="engine_section_cores">Active VPN Engines</string>
+    <string name="engine_section_upcoming">Upcoming Engines</string>
+    <string name="engine_upcoming_note">Future engines currently in development. Not active in this release.</string>
+    <string name="engine_coming_soon_badge">Coming Soon</string>
+    <string name="engine_coming_soon_message">This engine is under development and will be added to OtaredVPN in future updates.</string>
     <string name="engine_section_transports">Transport Providers</string>
     <string name="engine_transports_note">Transport providers route traffic through an auxiliary carrier (not standalone VPN protocols).</string>
     <string name="engine_section_advanced">Advanced Engine Options</string>

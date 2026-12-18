@@ -13,6 +13,8 @@
     <string name="status_starting">در حال اتصال به %1$s…</string>
     <string name="status_connected">متصل به %1$s</string>
     <string name="notif_connected">VPN فعال است</string>
+    <string name="notif_disconnect_warning_10s">اتصال VPN شما تا 10 ثانیه دیگر قطع خواهد شد.</string>
+    <string name="notif_unexpected_disconnect">اتصال VPN به‌صورت غیرمنتظره قطع شد (%1$s).</string>
     <string name="notif_alert">هشدار اتصال</string>
     <string name="disconnect">قطع اتصال</string>
 
@@ -595,8 +597,8 @@
     <string name="support_autosend_note">پیام‌ها به صورت خودکار ارسال نمی‌شوند — متن را بازبینی کنید و خودتان Send بزنید.</string>
     <string name="back">بازگشت</string>
     <string name="close_btn">بستن</string>
-    <string name="support_status_copied">متن آماده در کلیپ‌بورد کپی شد — تلگرام باز شد؛ پیست کنید و Send بزنید</string>
-    <string name="support_status_no_tg">تلگرام پیدا نشد؛ متن در کلیپ‌بورد است — به @%1$s ارسال کنید</string>
+    <string name="support_status_copied">متن کپی شد و آماده ارسال است — در تلگرام پیست کنید و ارسال بزنید</string>
+    <string name="support_status_no_tg">متن کپی شد و آماده ارسال است — تلگرام پیدا نشد، به @%1$s ارسال کنید</string>
     <string name="topic_send_logs_title">ارسال لاگ</string>
     <string name="topic_send_logs_subtitle">گزارش خطا و وضعیت موتور برای عیب‌یابی</string>
     <string name="topic_request_traffic_title">درخواست حجم</string>
@@ -605,6 +607,30 @@
     <string name="topic_receive_gift_subtitle">حجم تشویقی و هدیه‌های حساب</string>
     <string name="topic_add_user_title">اضافه کردن کاربر</string>
     <string name="topic_add_user_subtitle">راهنمایی برای کاربر یا دستگاه جدید</string>
+    <string name="topic_connection_issue_title">مشکل اتصال</string>
+    <string name="topic_connection_issue_subtitle">عدم برقراری اتصال یا عبور نکردن اینترنت</string>
+    <string name="topic_auto_disconnect_title">قطع شدن خودکار VPN</string>
+    <string name="topic_auto_disconnect_subtitle">قطع شدن ناگهانی اتصال حین استفاده</string>
+    <string name="topic_slow_speed_title">سرعت پایین</string>
+    <string name="topic_slow_speed_subtitle">پینگ بالا یا کاهش سرعت پس از اتصال</string>
+    <string name="topic_config_import_title">مشکل وارد کردن کانفیگ</string>
+    <string name="topic_config_import_subtitle">خطا در وارد کردن لینک، فایل، QR یا اشتراک</string>
+    <string name="topic_openvpn_issue_title">مشکل OpenVPN</string>
+    <string name="topic_openvpn_issue_subtitle">اختلال در اتصال یا پایداری هسته OpenVPN</string>
+    <string name="topic_wireguard_issue_title">مشکل WireGuard</string>
+    <string name="topic_wireguard_issue_subtitle">اختلال در Handshake یا ترافیک WireGuard</string>
+    <string name="topic_singbox_issue_title">مشکل sing-box</string>
+    <string name="topic_singbox_issue_subtitle">اختلال در VLESS، VMess، Trojan، Shadowsocks یا Hy2</string>
+    <string name="topic_dns_error_title">خطای DNS</string>
+    <string name="topic_dns_error_subtitle">باز نشدن دامنه‌ها یا خطای تبدیل آدرس DNS</string>
+    <string name="topic_battery_issue_title">مشکل مصرف باتری</string>
+    <string name="topic_battery_issue_subtitle">مصرف بالای باتری یا داغ شدن دستگاه</string>
+    <string name="topic_app_issue_title">مشکل برنامه</string>
+    <string name="topic_app_issue_subtitle">خطای رابط کاربری، بسته شدن یا رفتار غیرعادی</string>
+    <string name="topic_guidance_title">درخواست راهنمایی</string>
+    <string name="topic_guidance_subtitle">راهنمایی برای تنظیمات یا انتخاب هسته مناسب</string>
+    <string name="topic_other_title">سایر موارد</string>
+    <string name="topic_other_subtitle">هرگونه سؤال یا گزارش دیگر برای پشتیبانی</string>
 
     <!-- v2.9.23 (73): صفحه پشتیبانی — شرح آزاد مشکل و مسیر فقط-کپی -->
     <string name="support_issue_label">شرح مشکل (اختیاری)</string>
@@ -681,7 +707,11 @@
     <!-- v155: مدیریت موتورها (ادغام Otared Multi-Engine) -->
     <string name="engine_mgmt_title">مدیریت موتورها</string>
     <string name="engine_mgmt_subtitle">موتور پیش‌فرض پروکسی: %1$s · وضعیت هماهنگ‌کننده: %2$s</string>
-    <string name="engine_section_cores">موتورهای هسته</string>
+    <string name="engine_section_cores">هسته‌های فعال VPN</string>
+    <string name="engine_section_upcoming">هسته‌های آینده</string>
+    <string name="engine_upcoming_note">هسته‌های آینده در حال توسعه هستند و در نسخه فعلی فعال نیستند.</string>
+    <string name="engine_coming_soon_badge">به‌زودی</string>
+    <string name="engine_coming_soon_message">این هسته در حال توسعه است و در به‌روزرسانی‌های آینده به OtaredVPN اضافه خواهد شد.</string>
     <string name="engine_section_transports">انتقال‌دهنده‌ها (Transports)</string>
     <string name="engine_transports_note">انتقال‌دهنده‌ها ترافیک را از طریق یک حامل کمکی عبور می‌دهند و موتور VPN مستقل نیستند.</string>
     <string name="engine_section_advanced">تنظیمات پیشرفته موتورها</string>

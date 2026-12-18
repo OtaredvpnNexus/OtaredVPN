@@ -72,34 +72,18 @@ class PsiphonServerListTest {
     }
 
     @Test
-    fun theRealShippedAssetProducesTheFileTheImporterParses() {
-        // the actual shipped Otared Multi-Engine asset (421 hex lines / 0 fatal errors per
-        // the upstream-replica verification) — byte-identity + contract pin
+    fun psiphonServerListAssetIsNotBundledInV220ProductionRelease() {
+        // v2.2.0 Production Policy (Section 2): Psiphon is Coming Soon and its
+        // binary + server list asset are intentionally excluded from the release package.
         val candidates = listOf(
             File("../app/src/main/assets/psiphon_servers.dat"),
             File("../../app/src/main/assets/psiphon_servers.dat"),
             File("app/src/main/assets/psiphon_servers.dat"),
         )
-        val asset = candidates.firstOrNull { it.exists() }
-            ?: throw AssertionError("shipped psiphon_servers.dat not found from the test working dir")
-        val raw = asset.readBytes()
-        assertTrue("the raw asset must still look like the zlib bundle", !looksUnwrapped(raw))
-        val file = buildEmbeddedEntryFile(raw)
-        assertTrue(file.isNotEmpty())
-        assertTrue(looksUnwrapped(file))
-        val data = String(file, Charsets.US_ASCII)
-        val lines = data.split('\n')
-        assertTrue("expected the shipped 421 entry lines, got ${lines.size}", lines.size >= 421)
-        lines.forEachIndexed { idx, line ->
-            assertTrue("line ${idx + 1} must be pure hex", line.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' })
-        }
-        val firstDecoded = buildString {
-            for (i in lines[0].indices step 2) {
-                append(((Character.digit(lines[0][i], 16) shl 4) or Character.digit(lines[0][i + 1], 16)).toChar())
-            }
-        }
-        assertTrue("first record must open with the 4 legacy fields", firstDecoded.startsWith("0 0 0 0 {"))
-        assertEquals(5, firstDecoded.split(" ", limit = 5).size)
+        assertTrue(
+            "psiphon_servers.dat must not be bundled in v2.2.0 production assets",
+            candidates.none { it.exists() },
+        )
     }
 
     @Test

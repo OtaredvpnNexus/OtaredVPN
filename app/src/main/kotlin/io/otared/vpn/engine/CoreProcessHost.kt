@@ -81,38 +81,20 @@ object CoreProcessHost {
 
     fun psiphonBinary(context: Context): File = File(binaryDir(context), CoreProcessSpec.PSIPHON_BINARY)
 
-    /** Real runtime capability the adapters report through the catalog. */
-    fun binariesPresent(context: Context): Pair<Boolean, Boolean> {
-        val a = runCatching { aetherBinary(context).exists() && aetherBinary(context).canExecute() }.getOrDefault(false)
-        val p = runCatching { psiphonBinary(context).exists() && psiphonBinary(context).canExecute() }.getOrDefault(false)
-        return a to p
-    }
+    /** v2.2.0 production policy: Aether/Psiphon binaries are not bundled. */
+    fun binariesPresent(context: Context): Pair<Boolean, Boolean> = false to false
 
     /** Lightweight availability check for Engine Management UI — never fakes a live tunnel. */
     fun testEngineAvailability(context: Context, engineId: io.otared.core.engine.EngineId): Pair<Boolean, String> {
-        val (aetherOk, psiphonOk) = binariesPresent(context)
         return when (engineId) {
             io.otared.core.engine.EngineId.SINGBOX -> true to "libbox.aar loaded & ready (sing-box 1.14.x)"
             io.otared.core.engine.EngineId.OPENVPN -> true to "OpenVPN3 :openvpn service available"
-            io.otared.core.engine.EngineId.WIREGUARD -> true to "WireGuard engine available"
-            io.otared.core.engine.EngineId.V2FLY -> false to "v2fly-core is not bundled; use sing-box (OT)"
-            io.otared.core.engine.EngineId.AETHER -> {
-                val f = aetherBinary(context)
-                io.otared.core.engine.EngineManager.updateAvailability(engineId, aetherOk)
-                if (aetherOk) true to "libaether.so installed & executable (${f.length() / (1024 * 1024)} MB)"
-                else false to "libaether.so missing or not executable in ${binaryDir(context)}"
-            }
-            io.otared.core.engine.EngineId.PSIPHON -> {
-                val ok = aetherOk && psiphonOk
-                io.otared.core.engine.EngineManager.updateAvailability(engineId, ok)
-                if (ok) true to "libaether.so + libpsiphon-tunnel-core.so + psiphon_servers.dat ready (DNS overlay armed)"
-                else false to "Missing binary: aether=$aetherOk psiphon=$psiphonOk"
-            }
-            io.otared.core.engine.EngineId.TOR -> {
-                io.otared.core.engine.EngineManager.updateAvailability(engineId, aetherOk)
-                if (aetherOk) true to "Arti Tor embedded in libaether.so (--tor-only ready; bridges need liblyrebird.so)"
-                else false to "libaether.so missing (required for embedded Arti Tor)"
-            }
+            io.otared.core.engine.EngineId.WIREGUARD -> true to "WireGuard engine available (sing-box endpoint)"
+            io.otared.core.engine.EngineId.V2FLY,
+            io.otared.core.engine.EngineId.AETHER,
+            io.otared.core.engine.EngineId.PSIPHON,
+            io.otared.core.engine.EngineId.TOR ->
+                false to "This engine is under development and will be added to OtaredVPN in future updates."
         }
     }
 
@@ -126,34 +108,9 @@ object CoreProcessHost {
      */
     fun prepare(engine: String, context: Context): Boolean {
         stopAll()
-        copyShippedServerList(context)
-        val spec = runCatching { buildSpec(engine, context) }.getOrElse {
-            lastCoreReport = "spec build failed: ${it.javaClass.simpleName}: ${it.message}"
-            EngineLog.step(context, "core: FAIL — $lastCoreReport")
-            return false
-        }
-        if (spec == null) {
-            EngineLog.step(context, "core: FAIL — $lastCoreReport")
-            return false
-        }
-        // add the upstream dial target (the protected core-egress inbound the
-        // builder emits) — the v137 loop fix
-        val specWithUpstream = spec.copy(
-            arguments = spec.arguments + listOf(
-                CoreProcessSpec.UPSTREAM_FLAG,
-                "socks5://${CoreProcessSpec.CORE_EGRESS_ENDPOINT}",
-            ),
-        )
-        pendingSpec = specWithUpstream
-        pendingEngine = engine
-        lastPreparedEngine = engine
-        activeEndpoint = spec.bindEndpoint
-        EngineLog.step(
-            context,
-            "core: $engine prepared — endpoint ${spec.bindEndpoint}, egress upstream " +
-                "socks5://${CoreProcessSpec.CORE_EGRESS_ENDPOINT} (spawn deferred until the sing-box inbounds are live)",
-        )
-        return true
+        lastCoreReport = "engine $engine is disabled (coming soon in future OtaredVPN updates)"
+        EngineLog.step(context, "core: REFUSED — $lastCoreReport")
+        return false
     }
 
     /**

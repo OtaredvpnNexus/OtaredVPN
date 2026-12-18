@@ -1,7 +1,9 @@
 package io.otared.vpn.data
 
 import io.otared.core.diagnostics.ImportDiagnostics
+import io.otared.core.parser.ClashYamlParser
 import io.otared.core.parser.ConfigSniffer
+import io.otared.core.parser.JsonConfigParser
 import io.otared.core.parser.LinkParser
 import io.otared.core.parser.OpenVpnConfParser
 import io.otared.core.parser.ParseException
@@ -98,6 +100,8 @@ object SmartImport {
                 importLinks(sniffed, source, name, startedAt)
             ConfigSniffer.Kind.JSON_CONFIG ->
                 importJsonConfig(sniffed, source, name, startedAt)
+            ConfigSniffer.Kind.CLASH_YAML ->
+                importClashYaml(sniffed, source, name, startedAt)
             ConfigSniffer.Kind.WIREGUARD_CONF ->
                 importWireguardConf(sniffed, source, name, startedAt)
             ConfigSniffer.Kind.OPENVPN_CONF ->
@@ -127,9 +131,13 @@ object SmartImport {
         return summary
     }
 
-    /** JSON (sing-box/xray-style outbounds): parse strictly, add every outbound, store as profiles. */
+    /** JSON (Xray OR sing-box outbounds): parse strictly, add every outbound, store as profiles. */
     private fun importJsonConfig(sniffed: ConfigSniffer.Sniffed, source: String, name: String?, startedAt: Long): String {
-        val configs = XrayJsonParser.parse(sniffed.text) // throws ParseException on invalid JSON / outbound
+        val xrayAttempt = runCatching { XrayJsonParser.parse(sniffed.text) }
+        val configs = xrayAttempt.getOrNull()?.takeIf { it.isNotEmpty() }
+            ?: runCatching { JsonConfigParser.parse(sniffed.text) }.getOrElse { sbErr ->
+                throw xrayAttempt.exceptionOrNull() ?: sbErr
+            }
         if (configs.isEmpty()) throw ParseException("JSON config contains no proxy outbounds")
         val before = ProfileRepository.store.value.profiles.map { it.id }.toSet()
         val profiles = configs.map {
@@ -141,6 +149,30 @@ object SmartImport {
         )
         ImportDiagnostics.success(
             source, protocolLabel(sniffed.kind, sniffed.protocol), summary,
+            configId = profiles.first().id.toString(), durationMs = System.currentTimeMillis() - startedAt,
+        )
+        return summary
+    }
+
+    /** Clash / Clash Meta / Hiddify YAML config: import supported proxies, report skipped ones honestly. */
+    private fun importClashYaml(sniffed: ConfigSniffer.Sniffed, source: String, name: String?, startedAt: Long): String {
+        val parsed = ClashYamlParser.parse(sniffed.text)
+        if (parsed.configs.isEmpty()) {
+            throw ParseException(
+                "Clash YAML has no supported proxies" +
+                    if (parsed.skipped.isNotEmpty()) ": ${parsed.skipped.take(3).joinToString("; ")}" else "",
+            )
+        }
+        val before = ProfileRepository.store.value.profiles.map { it.id }.toSet()
+        val profiles = parsed.configs.map {
+            ProfileRepository.addConfig(it, if (parsed.configs.size == 1) name else null)
+        }
+        val summary = profilesSummary(
+            profiles, added = profiles.count { it.id !in before },
+            malformed = parsed.skipped.size, from = " from Clash YAML",
+        )
+        ImportDiagnostics.success(
+            source, "Clash YAML", summary,
             configId = profiles.first().id.toString(), durationMs = System.currentTimeMillis() - startedAt,
         )
         return summary
@@ -201,6 +233,7 @@ object SmartImport {
         ConfigSniffer.Kind.SHARE_LINK -> ConfigSniffer.protocolName(protocol)
         ConfigSniffer.Kind.LINK_LIST -> "link list"
         ConfigSniffer.Kind.JSON_CONFIG -> "JSON config"
+        ConfigSniffer.Kind.CLASH_YAML -> "Clash YAML"
         ConfigSniffer.Kind.WIREGUARD_CONF -> "WireGuard"
         ConfigSniffer.Kind.OPENVPN_CONF -> "OpenVPN"
         ConfigSniffer.Kind.UNKNOWN -> "unknown"

@@ -173,7 +173,9 @@ object LinkParser {
         return host to port
     }
 
-    private fun q(query: Map<String, String>, key: String): String? = query[key]?.takeIf { it.isNotBlank() }
+    private fun q(query: Map<String, String>, key: String): String? =
+        query[key]?.takeIf { it.isNotBlank() }
+            ?: query.entries.firstOrNull { it.key.equals(key, ignoreCase = true) }?.value?.takeIf { it.isNotBlank() }
 
     /**
      * v130: hysteria2 mport= ("20000-50000,30000:40000") → sing-box
@@ -349,14 +351,27 @@ object LinkParser {
             )
             ConfigType.WIREGUARD -> {
                 val pk = q(link.query, "privateKey") ?: link.user ?: throw ParseException("wireguard link missing private key")
+                val rawReserved = q(link.query, "reserved")
+                val parsedReserved = when {
+                    rawReserved.isNullOrBlank() -> emptyList()
+                    rawReserved.contains(',') -> rawReserved.trim('[', ']', ' ')
+                        .split(',').mapNotNull { it.trim().toIntOrNull() }
+                    else -> WireguardConfParser.reservedFromBase64(rawReserved)
+                        ?: rawReserved.toIntOrNull()?.let { listOf(it) } ?: emptyList()
+                }
                 ProxyConfig.Wireguard(
                     privateKey = pk,
-                    peerPublicKey = q(link.query, "peerPublicKey") ?: q(link.query, "publicKey") ?: throw ParseException("wireguard link missing peer public key"),
-                    peerEndpoint = q(link.query, "peerEndpoint") ?: "${link.host}:${link.port}",
-                    addresses = q(link.query, "address")?.split(',')?.map { it.trim() } ?: emptyList(),
-                    reserved = q(link.query, "reserved")?.split(',')?.mapNotNull { it.trim().toIntOrNull() } ?: emptyList(),
-                    preSharedKey = q(link.query, "preSharedKey"),
+                    peerPublicKey = q(link.query, "peerPublicKey") ?: q(link.query, "publicKey")
+                        ?: throw ParseException("wireguard link missing peer public key"),
+                    peerEndpoint = q(link.query, "peerEndpoint")
+                        ?: if (link.host.contains(':')) "[${link.host}]:${link.port}" else "${link.host}:${link.port}",
+                    addresses = q(link.query, "address")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList(),
+                    reserved = parsedReserved,
+                    preSharedKey = q(link.query, "preSharedKey") ?: q(link.query, "psk"),
                     mtu = q(link.query, "mtu")?.toIntOrNull() ?: 1420,
+                    allowedIps = q(link.query, "allowedIps")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList(),
+                    persistentKeepalive = (q(link.query, "persistentKeepalive") ?: q(link.query, "keepalive"))?.toIntOrNull() ?: 0,
+                    dnsServers = q(link.query, "dns")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList(),
                 )
             }
             ConfigType.ANYTLS -> ProxyConfig.AnyTls(
@@ -485,13 +500,15 @@ object LinkParser {
         if (decoded != null && decoded.trimStart().startsWith("{")) {
             return parseVmessJson(decoded)
         }
-        // Some panels emit vmess://uuid@host:port?... (URL style)
+        // Standard AEAD / Happ / V2Box / Shadowrocket URL-style: vmess://uuid@host:port?encryption=auto&type=ws...
         if (body.contains('@')) {
-            val cfg = parseUserHostLink(ConfigType.VLESS, body)
-            // reinterpret: uuid@host:port; convert VLESS payload to VMess
-            val vlessProxy = cfg.proxy as ProxyConfig.Vless
-            val vmessProxy = ProxyConfig.Vmess(uuid = vlessProxy.uuid, alterId = 0, security = "auto")
-            return ServerConfig(ConfigType.VMESS, cfg.server, cfg.port, vmessProxy, cfg.stream, tag = cfg.tag)
+            val link = splitLink(body)
+            val uuid = link.user?.takeIf { it.isNotBlank() } ?: throw ParseException("vmess link missing UUID")
+            val cipher = q(link.query, "encryption") ?: q(link.query, "scy") ?: "auto"
+            val alterId = (q(link.query, "alterId") ?: q(link.query, "aid"))?.toIntOrNull() ?: 0
+            val vmessProxy = ProxyConfig.Vmess(uuid = uuid, alterId = alterId, security = cipher)
+            val stream = buildStream(link)
+            return ServerConfig(ConfigType.VMESS, link.host, link.port, vmessProxy, stream, tag = link.name)
         }
         throw ParseException("vmess link: neither base64 JSON nor URL format")
     }
@@ -538,6 +555,7 @@ object LinkParser {
             Transport.HTTPUPGRADE, Transport.XHTTP -> {
                 s.wsPath = obj.str("path") ?: "/"
                 s.wsHost = obj.str("host")
+                if (s.transport == Transport.XHTTP) s.unsupportedTransport = "xhttp"
             }
             Transport.H2, Transport.TCP -> {
                 if (obj.str("type") == "http") {

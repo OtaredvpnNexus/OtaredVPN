@@ -34,7 +34,7 @@ class MultiEngineAppIntegrationTest {
     }
 
     @Test
-    fun `EngineManagementScreen renders cleanly with all core engines and transports`() {
+    fun `EngineManagementScreen renders cleanly with 3 active cores and dimmed upcoming cores`() {
         compose.setContent {
             MaterialTheme {
                 EngineManagementScreen(onDone = {})
@@ -43,16 +43,26 @@ class MultiEngineAppIntegrationTest {
         compose.waitForIdle()
         val engines = EngineManager.snapshot()
         assertEquals(7, engines.size)
-        assertEquals(EngineRuntimeStatus.UNSUPPORTED, engines.first { it.id == EngineId.V2FLY }.status)
+        assertEquals(
+            setOf(EngineId.SINGBOX, EngineId.OPENVPN, EngineId.WIREGUARD),
+            EngineManager.activeProductionEngines().map { it.id }.toSet(),
+        )
+        assertEquals(EngineRuntimeStatus.COMING_SOON, engines.first { it.id == EngineId.V2FLY }.status)
+        assertEquals(EngineRuntimeStatus.COMING_SOON, engines.first { it.id == EngineId.AETHER }.status)
+        assertEquals(EngineRuntimeStatus.COMING_SOON, engines.first { it.id == EngineId.PSIPHON }.status)
+        assertEquals(EngineRuntimeStatus.COMING_SOON, engines.first { it.id == EngineId.TOR }.status)
     }
 
     @Test
-    fun `EngineManager enforces no-silent-fallback across all selectable cores`() {
-        listOf(EngineId.AETHER, EngineId.PSIPHON, EngineId.TOR).forEach { id ->
-            EngineManager.updateAvailability(id, true)
+    fun `EngineManager enforces no-silent-fallback across active and coming-soon cores`() {
+        listOf(EngineId.SINGBOX, EngineId.OPENVPN, EngineId.WIREGUARD).forEach { id ->
             EngineManager.setEnabled(id, false)
             val result = EngineManager.resolveForStart(id)
             assertTrue("disabled $id must be rejected", result is EngineSelectionResult.Rejected)
+        }
+        listOf(EngineId.AETHER, EngineId.PSIPHON, EngineId.TOR, EngineId.V2FLY).forEach { id ->
+            val result = EngineManager.resolveForStart(id)
+            assertTrue("coming soon $id must be rejected", result is EngineSelectionResult.Rejected)
         }
     }
 }

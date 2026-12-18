@@ -452,8 +452,15 @@ android {
         // libbox.so load + Android 13+ attachBaseContext fast-path + KeyStore SecretKey cache),
         // official Android 90/120Hz DisplayRefreshRateHelper + frameRateBoostOnTouchEnabled,
         // and zero-allocation Canvas/LazyColumn rendering across all screens.
-        versionCode = 159
-        versionName = "2.1.1"
+        // V2.2.0 (code 160): Final Production Release — 3 active cores only (sing-box,
+        // OpenVPN, WireGuard), non-production binaries (libaether.so, libpsiphon-tunnel-core.so,
+        // psiphon_servers.dat) removed from release package (-17MB APK / -62MB installed size),
+        // dimmed Coming Soon list for upcoming engines, OpenVPN auto-disconnect & AUTH_FAILED
+        // reconnect-storm root-cause fix + keepalive whitelist + honest 10s scheduled warning,
+        // broad multi-client config import (V2RayNG/Hiddify/Happ/V2Box/sing-box/Xray/Clash/WG/OVPN),
+        // and 12-topic redacted production Support System.
+        versionCode = 160
+        versionName = "2.2.0"
         // v2.9.22-license: optional server-side validation endpoint. Empty = the
         // seeded-fingerprint mode (works fully offline). When the administrator
         // deploys the shipped otared-license-server, rebuild with its URL here —

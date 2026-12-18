@@ -1,6 +1,9 @@
 package io.otared.core.subscription
 
+import io.otared.core.parser.ClashYamlParser
+import io.otared.core.parser.JsonConfigParser
 import io.otared.core.parser.LinkParser
+import io.otared.core.parser.XrayJsonParser
 import io.otared.core.model.ServerConfig
 import io.otared.core.model.fingerprint
 import io.otared.core.util.B64
@@ -18,34 +21,27 @@ object SubscriptionParser {
 
     class SubParseException(message: String) : Exception(message)
 
+    private fun startsWithPlainLink(trimmed: String): Boolean {
+        val prefixes = listOf(
+            "vless://", "vmess://", "ss://", "trojan://",
+            "hysteria2://", "hy2://", "hysteria://", "tuic://",
+            "socks://", "socks5://", "anytls://", "wireguard://", "wg://", "ssh://", "naive://",
+        )
+        val lower = trimmed.lowercase()
+        return prefixes.any { lower.startsWith(it) }
+    }
+
     fun parseDocument(body: String): List<ServerConfig> {
-        val trimmed = body.trim()
-        if (trimmed.isEmpty()) throw SubParseException("subscription body is empty")
-
-        // JSON?
-        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
-            return parseJson(trimmed)
+        val r = parseDocumentDetailed(body)
+        if (r.configs.isEmpty() && r.errors.isNotEmpty()) {
+            throw SubParseException("no valid configs: ${r.errors.take(5).joinToString("; ")}")
         }
-
-        // base64? decode (with double-layer tolerance)
-        val candidate = if (trimmed.startsWith("vless://") || trimmed.startsWith("vmess://") ||
-            trimmed.startsWith("ss://") || trimmed.startsWith("trojan://") ||
-            trimmed.startsWith("hysteria2://") || trimmed.startsWith("hy2://") ||
-            trimmed.startsWith("tuic://") || trimmed.startsWith("socks://")
-        ) {
-            trimmed
-        } else {
-            B64.decodeFlexible(trimmed) ?: throw SubParseException(
-                "subscription body is not base64-encoded link list, JSON, or plain links"
-            )
-        }
-        return LinkParser.parseMany(candidate)
+        return r.configs
     }
 
     /**
-     * v129: parseDocument + a per-line error report. Additive on purpose —
-     * parseDocument above keeps its byte-exact original behavior; callers
-     * that want truthful "N malformed entries skipped" feedback use this.
+     * v129 / v2.2.0: parseDocument + a per-line error report across base64/plain links,
+     * Clash YAML (Hiddify/Happ/Clash), sing-box/Xray JSON outbounds, and Marzban JSON arrays.
      */
     class ParsedDocument(val configs: List<ServerConfig>, val errors: List<String>)
 
@@ -53,22 +49,39 @@ object SubscriptionParser {
         val trimmed = body.trim()
         if (trimmed.isEmpty()) throw SubParseException("subscription body is empty")
 
-        // JSON?
+        // JSON? (Marzban array/proxies, Xray JSON outbounds, or sing-box JSON outbounds)
         if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
             return ParsedDocument(parseJson(trimmed), emptyList())
         }
 
-        // base64? decode (with double-layer tolerance) — same tolerance as parseDocument
-        val candidate = if (trimmed.startsWith("vless://") || trimmed.startsWith("vmess://") ||
-            trimmed.startsWith("ss://") || trimmed.startsWith("trojan://") ||
-            trimmed.startsWith("hysteria2://") || trimmed.startsWith("hy2://") ||
-            trimmed.startsWith("tuic://") || trimmed.startsWith("socks://")
-        ) {
+        // Clash / Clash Meta / Hiddify YAML subscription?
+        if (trimmed.lineSequence().any { it.trim() == "proxies:" }) {
+            val clash = runCatching { ClashYamlParser.parse(trimmed) }.getOrElse {
+                throw SubParseException("subscription Clash YAML is malformed: ${it.message}")
+            }
+            if (clash.configs.isEmpty()) {
+                throw SubParseException("subscription Clash YAML contains no usable entries")
+            }
+            return ParsedDocument(clash.configs, clash.skipped)
+        }
+
+        // base64? decode (with double-layer tolerance)
+        val candidate = if (startsWithPlainLink(trimmed)) {
             trimmed
         } else {
-            B64.decodeFlexible(trimmed) ?: throw SubParseException(
-                "subscription body is not base64-encoded link list, JSON, or plain links"
+            val decoded = B64.decodeFlexible(trimmed) ?: throw SubParseException(
+                "subscription body is not base64-encoded link list, Clash YAML, JSON, or plain links"
             )
+            // Some panels base64-encode a Clash YAML or JSON document
+            val dt = decoded.trim()
+            if (dt.startsWith("[") || dt.startsWith("{")) {
+                return ParsedDocument(parseJson(dt), emptyList())
+            }
+            if (dt.lineSequence().any { it.trim() == "proxies:" }) {
+                val clash = ClashYamlParser.parse(dt)
+                return ParsedDocument(clash.configs, clash.skipped)
+            }
+            decoded
         }
         val r = LinkParser.parseManyDetailed(candidate)
         return ParsedDocument(r.configs, r.errors)
@@ -86,6 +99,13 @@ object SubscriptionParser {
             element is kotlinx.serialization.json.JsonObject && element.containsKey("proxies") ->
                 element["proxies"] as? kotlinx.serialization.json.JsonArray
                     ?: throw SubParseException("subscription JSON \"proxies\" is not an array")
+            element is kotlinx.serialization.json.JsonObject &&
+                (element.containsKey("outbounds") || element.containsKey("endpoints")) -> {
+                val xray = runCatching { XrayJsonParser.parse(text) }.getOrDefault(emptyList())
+                val found = if (xray.isNotEmpty()) xray else runCatching { JsonConfigParser.parse(text) }.getOrDefault(emptyList())
+                if (found.isNotEmpty()) return found
+                throw SubParseException("subscription JSON outbounds contain no usable entries")
+            }
             else -> throw SubParseException("unsupported subscription JSON shape")
         }
         val links = mutableListOf<ServerConfig>()

@@ -16,6 +16,44 @@ import io.otared.vpn.ui.MainActivity
 object NotificationManagerCompatSafe {
 
     private const val TRADE_ALERT_ID = 8
+    private const val DISCONNECT_WARNING_ID = 9
+    private const val UNEXPECTED_DISCONNECT_ID = 10
+
+    /**
+     * Fires ONLY when a genuinely predictable scheduled disconnect is 10 seconds away
+     * (verified via [io.otared.core.engine.DisconnectWarningPolicy]). Never triggered
+     * by an artificial timer.
+     */
+    fun scheduledDisconnectWarning(context: Context) {
+        if (!canNotify(context)) return
+        val text = context.getString(R.string.notif_disconnect_warning_10s)
+        val builder = NotificationCompat.Builder(context, "alerts")
+            .setSmallIcon(R.drawable.ic_wordmark)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(contentIntent(context))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+        notifySafely(context, DISCONNECT_WARNING_ID, builder.build(), foreground = false)
+    }
+
+    /** Immediate honest notice when a sudden/external disconnect is detected. */
+    fun unexpectedDisconnectNotice(context: Context, cause: String) {
+        if (!canNotify(context)) return
+        val text = context.getString(R.string.notif_unexpected_disconnect, cause)
+        val builder = NotificationCompat.Builder(context, "alerts")
+            .setSmallIcon(R.drawable.ic_wordmark)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(contentIntent(context))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        notifySafely(context, UNEXPECTED_DISCONNECT_ID, builder.build(), foreground = false)
+    }
 
     private fun canNotify(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= 33) {

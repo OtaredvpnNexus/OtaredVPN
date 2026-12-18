@@ -41,50 +41,51 @@ class MultiEngineCoreIntegrationTest {
     }
 
     @Test
-    fun `disabled engine is rejected on start and never falls back to another engine`() {
-        EngineManager.updateAvailability(EngineId.AETHER, true)
-        assertTrue(EngineManager.setEnabled(EngineId.AETHER, false))
-        assertEquals(EngineRuntimeStatus.DISABLED, EngineManager.info(EngineId.AETHER)!!.status)
-        val res = EngineManager.resolveForStart(EngineId.AETHER)
+    fun `disabled active engine is rejected on start and never falls back to another engine`() {
+        assertTrue(EngineManager.setEnabled(EngineId.SINGBOX, false))
+        assertEquals(EngineRuntimeStatus.DISABLED, EngineManager.info(EngineId.SINGBOX)!!.status)
+        val res = EngineManager.resolveForStart(EngineId.SINGBOX)
         assertTrue(res is EngineSelectionResult.Rejected)
         val rej = res as EngineSelectionResult.Rejected
-        assertEquals(EngineId.AETHER, rej.engine)
+        assertEquals(EngineId.SINGBOX, rej.engine)
         assertTrue(rej.reasonEn.contains("disabled", ignoreCase = true))
     }
 
     @Test
-    fun `failure in Aether or Psiphon does NOT corrupt OpenVPN, WireGuard, or sing-box`() {
-        EngineManager.updateAvailability(EngineId.PSIPHON, true)
-        EngineManager.updateAvailability(EngineId.AETHER, true)
-        EngineManager.markConnectionFailed(EngineId.PSIPHON, "psiphon test failure")
-        EngineManager.markInitFailed(EngineId.AETHER, "aether binary error")
+    fun `failure in one active engine does NOT corrupt OpenVPN, WireGuard, or sing-box`() {
+        EngineManager.markConnectionFailed(EngineId.OPENVPN, "ovpn test failure")
 
-        assertEquals(EngineRuntimeStatus.CONNECTION_FAILED, EngineManager.info(EngineId.PSIPHON)!!.status)
-        assertEquals(EngineRuntimeStatus.INITIALIZATION_FAILED, EngineManager.info(EngineId.AETHER)!!.status)
-        // Other engines remain completely healthy & isolated
-        assertEquals(EngineRuntimeStatus.ENABLED, EngineManager.info(EngineId.OPENVPN)!!.status)
+        assertEquals(EngineRuntimeStatus.CONNECTION_FAILED, EngineManager.info(EngineId.OPENVPN)!!.status)
+        // Other active engines remain completely healthy & isolated
         assertEquals(EngineRuntimeStatus.ENABLED, EngineManager.info(EngineId.WIREGUARD)!!.status)
         assertEquals(EngineRuntimeStatus.ENABLED, EngineManager.info(EngineId.SINGBOX)!!.status)
-        assertNull(EngineManager.info(EngineId.OPENVPN)!!.lastError)
+        assertNull(EngineManager.info(EngineId.WIREGUARD)!!.lastError)
         assertNull(EngineManager.info(EngineId.SINGBOX)!!.lastError)
     }
 
     @Test
-    fun `v2fly is strictly unsupported and cannot be toggled on`() {
-        assertFalse(EngineManager.setEnabled(EngineId.V2FLY, true))
-        assertEquals(EngineRuntimeStatus.UNSUPPORTED, EngineManager.info(EngineId.V2FLY)!!.status)
-        assertTrue(EngineManager.resolveForStart(EngineId.V2FLY) is EngineSelectionResult.Rejected)
+    fun `coming soon engines (Aether Psiphon Tor v2fly) cannot be enabled or started and show zero errors`() {
+        for (id in listOf(EngineId.AETHER, EngineId.PSIPHON, EngineId.TOR, EngineId.V2FLY)) {
+            assertFalse(EngineManager.setEnabled(id, true))
+            val info = EngineManager.info(id)!!
+            assertTrue(info.comingSoon)
+            assertEquals(EngineRuntimeStatus.COMING_SOON, info.status)
+            assertNull(info.lastError)
+            val res = EngineManager.resolveForStart(id)
+            assertTrue(res is EngineSelectionResult.Rejected)
+            assertTrue((res as EngineSelectionResult.Rejected).reasonFa.contains("به‌روزرسانی‌های آینده"))
+        }
     }
 
     @Test
     fun `independent logs and reset are strictly scoped per engine`() {
-        EngineManager.appendLog(EngineId.AETHER, "aether log line 1")
+        EngineManager.appendLog(EngineId.WIREGUARD, "wg log line 1")
         EngineManager.appendLog(EngineId.OPENVPN, "ovpn log line 1")
-        assertTrue(EngineManager.info(EngineId.AETHER)!!.logs.contains("aether log line 1"))
-        assertFalse(EngineManager.info(EngineId.OPENVPN)!!.logs.contains("aether log line 1"))
+        assertTrue(EngineManager.info(EngineId.WIREGUARD)!!.logs.contains("wg log line 1"))
+        assertFalse(EngineManager.info(EngineId.OPENVPN)!!.logs.contains("wg log line 1"))
 
-        EngineManager.resetEngine(EngineId.AETHER)
-        assertFalse(EngineManager.info(EngineId.AETHER)!!.logs.contains("aether log line 1"))
+        EngineManager.resetEngine(EngineId.WIREGUARD)
+        assertFalse(EngineManager.info(EngineId.WIREGUARD)!!.logs.contains("wg log line 1"))
         assertTrue(EngineManager.info(EngineId.OPENVPN)!!.logs.contains("ovpn log line 1"))
     }
 

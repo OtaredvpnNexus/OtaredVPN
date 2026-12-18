@@ -9,7 +9,7 @@ import io.otared.core.util.B64
  */
 object ConfigSniffer {
 
-    enum class Kind { WIREGUARD_CONF, OPENVPN_CONF, SHARE_LINK, LINK_LIST, JSON_CONFIG, UNKNOWN }
+    enum class Kind { WIREGUARD_CONF, OPENVPN_CONF, SHARE_LINK, LINK_LIST, JSON_CONFIG, CLASH_YAML, UNKNOWN }
 
     data class Sniffed(
         val kind: Kind,
@@ -37,6 +37,9 @@ object ConfigSniffer {
         if (t.trimStart().startsWith("{") || t.trimStart().startsWith("[")) {
             return Sniffed(Kind.JSON_CONFIG, "json", preview(t), text = t)
         }
+        if (t.lineSequence().any { it.trim() == "proxies:" }) {
+            return Sniffed(Kind.CLASH_YAML, "clash", preview(t), text = t)
+        }
         val lines = t.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         val linkLines = lines.filter { isVpnLink(it) }
         if (linkLines.size > 1) {
@@ -61,8 +64,8 @@ object ConfigSniffer {
     private fun isVpnLink(line: String): Boolean {
         val scheme = line.substringBefore("://", "").lowercase()
         return scheme in setOf(
-            "vless", "vmess", "trojan", "ss", "ssr", "socks", "socks5",
-            "hysteria2", "hy2", "hysteria", "tuic", "wireguard", "wg",
+            "vless", "vmess", "trojan", "ss", "ssr", "socks", "socks5", "socks4", "socks4a",
+            "hysteria2", "hy2", "hysteria", "tuic", "wireguard", "wg", "anytls", "ssh", "naive", "naive+https",
         )
     }
 

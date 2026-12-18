@@ -73,24 +73,18 @@ class TorEngineAdapter(private val available: Boolean) : EngineContract {
     override fun currentPhase(): ConnectionPhase = mapServiceStatusToPhase(EngineController.serviceStatus.value)
 }
 
-/** Registration — called from OtaredApplication.onCreate via EngineAdapters.registerAll. */
+/** Registration — called from OtaredApplication.onCreate via EngineAdapters.registerVendoredCores. */
 object CoreEngineAdapters {
     fun registerAll() {
-        // JVM unit tests run without an Application instance — the core
-        // adapters (and their real binary probe) register only when a real
-        // app context exists. Honest absence, not a fake registration.
-        val app = runCatching { OtaredApplication.instance }.getOrNull() ?: return
-        val (aetherOk, psiphonOk) = CoreProcessHost.binariesPresent(app)
-        EngineRegistry.register(AetherEngineAdapter(aetherOk))
-        EngineRegistry.register(PsiphonEngineAdapter(psiphonOk))
-        EngineRegistry.register(TorEngineAdapter(aetherOk))
-        // Lazy availability metadata only — zero native processes started at boot
-        io.otared.core.engine.EngineManager.updateAvailability(EngineId.AETHER, aetherOk)
-        io.otared.core.engine.EngineManager.updateAvailability(EngineId.PSIPHON, aetherOk && psiphonOk)
-        io.otared.core.engine.EngineManager.updateAvailability(EngineId.TOR, aetherOk)
+        // v2.2.0 Production Release Policy: ONLY sing-box, OpenVPN, and WireGuard
+        // are active. Future cores (Aether, Psiphon, Tor, v2fly) are not bundled
+        // and never initialize processes or probe executables.
+        io.otared.core.engine.EngineManager.updateAvailability(EngineId.AETHER, false)
+        io.otared.core.engine.EngineManager.updateAvailability(EngineId.PSIPHON, false)
+        io.otared.core.engine.EngineManager.updateAvailability(EngineId.TOR, false)
         EngineHealthMonitor.record(
             "CORES", EngineHealthMonitor.Kind.INFO,
-            "adapters registered: aether=$aetherOk psiphon=$psiphonOk tor=$aetherOk (binaries in nativeLibraryDir)",
+            "production core policy active: sing-box, OpenVPN, WireGuard enabled; future cores disabled (coming soon)",
         )
     }
 }
