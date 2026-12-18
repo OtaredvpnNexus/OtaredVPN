@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v152: widget background — ON (same dark slate with a brand-gold edge so
+     the connected state is unmistakable at a glance). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <solid android:color="#1C2026" />
+    <stroke android:width="2dp" android:color="#B99A5B" />
+</shape>

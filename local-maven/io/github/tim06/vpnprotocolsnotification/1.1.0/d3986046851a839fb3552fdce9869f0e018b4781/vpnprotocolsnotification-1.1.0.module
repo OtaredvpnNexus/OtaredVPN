@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.tim06",
+    "module": "vpnprotocolsnotification",
+    "version": "1.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.7"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "vpnprotocolsnotification-1.1.0.aar",
+          "url": "vpnprotocolsnotification-1.1.0.aar",
+          "size": 11446,
+          "sha512": "87ad1e458fa7c139abe8635566700ea5f46a3f15bd92ec4b4f2a127a3583cc40c34cb49dd5db6af2a458affb99bb76b4fd74c3638cf0d58d0e678df69c0cbc96",
+          "sha256": "72d5ac7652d079565b3b29302c4d56c95a71a17ddec3147b3e2edbdc237208d6",
+          "sha1": "8dbe4d10037eaaf05be66a0a3e20686ee321c0bb",
+          "md5": "bd49efd7868658fbedce2a75c3f1fc6d"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-parcelize-runtime",
+          "version": {
+            "requires": "1.9.24"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "vpnprotocolsnotification-1.1.0.aar",
+          "url": "vpnprotocolsnotification-1.1.0.aar",
+          "size": 11446,
+          "sha512": "87ad1e458fa7c139abe8635566700ea5f46a3f15bd92ec4b4f2a127a3583cc40c34cb49dd5db6af2a458affb99bb76b4fd74c3638cf0d58d0e678df69c0cbc96",
+          "sha256": "72d5ac7652d079565b3b29302c4d56c95a71a17ddec3147b3e2edbdc237208d6",
+          "sha1": "8dbe4d10037eaaf05be66a0a3e20686ee321c0bb",
+          "md5": "bd49efd7868658fbedce2a75c3f1fc6d"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "vpnprotocolsnotification-1.1.0-sources.jar",
+          "url": "vpnprotocolsnotification-1.1.0-sources.jar",
+          "size": 3107,
+          "sha512": "1119c429674af41ddfc1826e549e8cd82967456cd5986275c9a487ad6bedd1941189cd41b9143176e1adf1cc77c71abd58d70770cfb59aa6db6579cc75b6ff16",
+          "sha256": "f10ce383eeb7422823b0317ddf1f0fa4040d52abb8da5f2075fbb9f1608204a7",
+          "sha1": "422860b9a11eb0c5594984069168576dcb2197a0",
+          "md5": "a068c31e8cbb111d593f1656314e6be9"
+        }
+      ]
+    }
+  ]
+}

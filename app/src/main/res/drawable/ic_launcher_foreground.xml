@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Typography-only brand mark: an ultra-thin letter O. No shield, no symbol. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path
+        android:pathData="M54,30 A24,24 0 1,0 54.01,30 Z M54,34 A20,20 0 1,1 53.99,34 Z"
+        android:fillColor="#161616"
+        android:fillType="evenOdd"/>
+    <path
+        android:pathData="M54,50 A3,3 0 1,0 54.01,50 Z"
+        android:fillColor="#B99A5B"/>
+</vector>

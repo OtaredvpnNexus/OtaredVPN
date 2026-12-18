@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.tim06",
+    "module": "vpnstate",
+    "version": "1.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.7"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "vpnstate-1.1.0.aar",
+          "url": "vpnstate-1.1.0.aar",
+          "size": 4628,
+          "sha512": "c2c967151a4ec90902517c10bf6b9b901aa62ff3f99999b19ab4c57c7f1e9dd555c6548780423270d3b00bdb6a035c92261d2dcdd5d994092d8fe437ad3d538a",
+          "sha256": "09f7fb93dcd5bb0fce78764882ce71198b823b9724a1cdb8ee76953acacced13",
+          "sha1": "bde00120ea4c7964a869d7197a4b3e1a85ee6add",
+          "md5": "bf3b496a90851ce89e3b0ed5235c1a6a"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-parcelize-runtime",
+          "version": {
+            "requires": "1.9.24"
+          }
+        },
+        {
+          "group": "androidx.datastore",
+          "module": "datastore-preferences",
+          "version": {
+            "requires": "1.1.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "vpnstate-1.1.0.aar",
+          "url": "vpnstate-1.1.0.aar",
+          "size": 4628,
+          "sha512": "c2c967151a4ec90902517c10bf6b9b901aa62ff3f99999b19ab4c57c7f1e9dd555c6548780423270d3b00bdb6a035c92261d2dcdd5d994092d8fe437ad3d538a",
+          "sha256": "09f7fb93dcd5bb0fce78764882ce71198b823b9724a1cdb8ee76953acacced13",
+          "sha1": "bde00120ea4c7964a869d7197a4b3e1a85ee6add",
+          "md5": "bf3b496a90851ce89e3b0ed5235c1a6a"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "vpnstate-1.1.0-sources.jar",
+          "url": "vpnstate-1.1.0-sources.jar",
+          "size": 1409,
+          "sha512": "18316f13ce48f0e4909888270bc72a2cab53364d3c04ff930f73e61e810d55ca4aa844b4b2b238adcae9a12e2273aa1d586c8f723aa4d42dd9b7ad03dff6cb77",
+          "sha256": "96b977fff12c43ad4f3cd8a3d89a63b6c6900b06434bc2abbb72ac0770b99cdd",
+          "sha1": "f8b939d9a3e9a48a8597d764394fa5c345f4bda2",
+          "md5": "0a9eb2a1d0e980c3e01ae38ac6803a2e"
+        }
+      ]
+    }
+  ]
+}

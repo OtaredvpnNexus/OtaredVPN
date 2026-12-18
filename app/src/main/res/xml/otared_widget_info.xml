@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v152 (master brief PART 1C): the OtaredVPN home-screen widget — one tap
+     toggles the tunnel through the central coordinator; the status line is
+     pushed from EngineController.uiStatus (the same aggregate source of truth
+     the home hero and the QS tile read). updatePeriodMs=0: updates come from
+     the in-process status collector, not a timer (no stale states). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_otared"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:description="@string/widget_description" />

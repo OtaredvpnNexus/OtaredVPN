@@ -1,0 +1,138 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.tim06",
+    "module": "basevpnprotocols",
+    "version": "1.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.7"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "basevpnprotocols-1.1.0.aar",
+          "url": "basevpnprotocols-1.1.0.aar",
+          "size": 123946,
+          "sha512": "fdc1955965926ac4f185c0568d95b2224324c70c7557eb3e36e147013d3bbb9c172abbd7d5f82f6cab714abbc44827530d2706414825b0f91375683cc231bace",
+          "sha256": "418acbf0b1a22d18294b382b7dd1841863536af6edd3e9a443881bd34c54b508",
+          "sha1": "bcb9c19c072fc6139eb0d85929297d54cf66f309",
+          "md5": "f855986f1ba1f8696fb3712ae7a42778"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-parcelize-runtime",
+          "version": {
+            "requires": "1.9.24"
+          }
+        },
+        {
+          "group": "io.github.tim06",
+          "module": "vpnstate",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "io.github.tim06",
+          "module": "vpnprotocolsnotification",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime-ktx",
+          "version": {
+            "requires": "2.8.2"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-service",
+          "version": {
+            "requires": "2.8.2"
+          }
+        },
+        {
+          "group": "androidx.datastore",
+          "module": "datastore-preferences",
+          "version": {
+            "requires": "1.1.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.24"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "basevpnprotocols-1.1.0.aar",
+          "url": "basevpnprotocols-1.1.0.aar",
+          "size": 123946,
+          "sha512": "fdc1955965926ac4f185c0568d95b2224324c70c7557eb3e36e147013d3bbb9c172abbd7d5f82f6cab714abbc44827530d2706414825b0f91375683cc231bace",
+          "sha256": "418acbf0b1a22d18294b382b7dd1841863536af6edd3e9a443881bd34c54b508",
+          "sha1": "bcb9c19c072fc6139eb0d85929297d54cf66f309",
+          "md5": "f855986f1ba1f8696fb3712ae7a42778"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "basevpnprotocols-1.1.0-sources.jar",
+          "url": "basevpnprotocols-1.1.0-sources.jar",
+          "size": 22835,
+          "sha512": "d39303612f311dde6ae1f5b46fba23dcf006d1c964c518750da2691e3b1b0044305fa5089897df66caea80fd4263af8c218475c787fb9d04a8bad40976e193e1",
+          "sha256": "79eca6745a7e57d695982007c9d80e3a0c65143cefa48172cb423c35da00e28a",
+          "sha1": "ab548f4ad926bbfea42bc8d86e4734011a28d12a",
+          "md5": "360cb2a5469650fea28a26fbd856af9d"
+        }
+      ]
+    }
+  ]
+}

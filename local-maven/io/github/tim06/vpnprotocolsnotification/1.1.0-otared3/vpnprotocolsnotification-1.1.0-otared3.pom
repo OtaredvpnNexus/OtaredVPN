@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- v113: vendored local copy of vpnprotocolsnotification 1.1.0 published
+       as 1.1.0-otared3 — the -otared3 variant of this artifact is not
+       published anywhere (Maven Central 404) but basevpnprotocols-otared3's
+       POM requires it at runtime. Bytecode-identical to 1.1.0. -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.github.tim06</groupId>
+  <artifactId>vpnprotocolsnotification</artifactId>
+  <version>1.1.0-otared3</version>
+  <packaging>aar</packaging>
+  <dependencies>
+    <dependency>
+      <groupId>org.jetbrains.kotlin</groupId>
+      <artifactId>kotlin-stdlib</artifactId>
+      <version>1.9.24</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jetbrains.kotlin</groupId>
+      <artifactId>kotlin-parcelize-runtime</artifactId>
+      <version>1.9.24</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>androidx.core</groupId>
+      <artifactId>core</artifactId>
+      <version>1.13.1</version>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- recovered from release APK v1.1.1-153 (res/vl.xml): traffic bars mark -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ff000000"
+        android:pathData="M4,20 H6.5 V13 H4 Z M9,20 H11.5 V8 H9 Z M14,20 H16.5 V4.5 H14 Z M19,20 H21.5 V10.5 H19 Z" />
+</vector>
