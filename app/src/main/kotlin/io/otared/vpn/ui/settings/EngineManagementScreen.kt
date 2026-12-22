@@ -82,7 +82,7 @@ fun EngineManagementScreen(
     val isPersian = remember { Locale.getDefault().language.equals("fa", ignoreCase = true) }
 
     var activeCorePref by remember { mutableStateOf(SettingsRepository.coreEngine) }
-    var allowPlaintext by remember { mutableStateOf(SettingsRepository.allowPlaintextVlessTrojan) }
+    var allowPlaintext = SettingsRepository.allowPlaintextVlessTrojan
 
     var bannerMessage by remember { mutableStateOf<String?>(null) }
     var logDialogEngine by remember { mutableStateOf<ManagedEngineInfo?>(null) }
@@ -203,7 +203,7 @@ fun EngineManagementScreen(
                         scope.launch {
                             SettingsRepository.resetEngineSettings(context, info.id)
                             if (info.id == EngineId.SINGBOX) {
-                                allowPlaintext = SettingsRepository.allowPlaintextVlessTrojan
+                                // allowPlaintext reads SettingsRepository.allowPlaintextVlessTrojan directly
                             }
                             bannerMessage = context.getString(
                                 R.string.engine_msg_reset,
@@ -261,9 +261,8 @@ fun EngineManagementScreen(
                         if (wantEnable) {
                             showPlaintextWarning = true
                         } else {
-                            allowPlaintext = false
                             scope.launch {
-                                SettingsRepository.update(context) { setBool("allowPlaintextVlessTrojan", false) }
+                                SettingsRepository.setAllowPlaintextVlessTrojan(context, false)
                             }
                         }
                     },
@@ -299,9 +298,8 @@ fun EngineManagementScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showPlaintextWarning = false
-                    allowPlaintext = true
                     scope.launch {
-                        SettingsRepository.update(context) { setBool("allowPlaintextVlessTrojan", true) }
+                        SettingsRepository.setAllowPlaintextVlessTrojan(context, true)
                     }
                 }) { Text(stringResource(R.string.engine_adv_plaintext_confirm)) }
             },

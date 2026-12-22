@@ -290,6 +290,8 @@ private fun ConnectionHero(
             val activeRing = MaterialTheme.colorScheme.secondary
             if (!connected && !busy) {
                 BreathingBox { StaticRing(color = idleRing) }
+            } else if (connecting) {
+                ConnectingArcRing(color = activeRing)
             } else {
                 StaticRing(color = if (connected) activeRing else idleRing)
             }
@@ -565,6 +567,49 @@ private fun StaticRing(color: Color) {
         drawCircle(
             color = color.copy(alpha = 0.25f),
             radius = radius, center = center, style = Stroke(width = 1.4.dp.toPx()),
+        )
+    }
+}
+
+/**
+ * Smooth circular progress arc shown around the Connect button strictly while a
+ * connection attempt is actively running (stops immediately on success/failure/timeout).
+ * Respects Disable All Animations / OS Reduce Motion and allocates zero objects per frame.
+ */
+@Composable
+private fun ConnectingArcRing(color: Color) {
+    val ctx = LocalContext.current
+    val animationsOn = SettingsRepository.effectiveAnimationsEnabled(ctx)
+    val sweepAngle = remember { Animatable(0f) }
+    LaunchedEffect(animationsOn) {
+        if (animationsOn) {
+            while (true) {
+                sweepAngle.snapTo(0f)
+                sweepAngle.animateTo(360f, tween(1150, easing = LinearEasing))
+            }
+        } else {
+            sweepAngle.snapTo(0f)
+        }
+    }
+    Canvas(modifier = Modifier.size(200.dp)) {
+        val strokePx = 3.dp.toPx()
+        val inset = 7.dp.toPx()
+        val arcSize = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2)
+        val topLeft = Offset(inset, inset)
+        drawCircle(
+            color = color.copy(alpha = 0.18f),
+            radius = size.width / 2 - inset,
+            center = Offset(size.width / 2, size.height / 2),
+            style = Stroke(width = 1.6.dp.toPx()),
+        )
+        drawArc(
+            color = color,
+            startAngle = sweepAngle.value - 90f,
+            sweepAngle = 92f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokePx, cap = androidx.compose.ui.graphics.StrokeCap.Round),
         )
     }
 }

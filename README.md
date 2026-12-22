@@ -1,68 +1,119 @@
-# OtaredVPN
+# OtaredVPN — Advanced Android VPN Client
 
-کلاینت VPN اختصاصی Android با موتور **sing-box v1.14.4** (libbox) — سریع، پایدار، مینیمال.
+A modern Android VPN application focused on performance, reliability, and multi-engine connectivity.
 
-- **UI**: Jetpack Compose، تم تاریک/روشن، فارسی (RTL) + انگلیسی، فونت Vazirmatn، دکمه اتصال دایره‌ای با حلقه نورانی نرم.
-- **پروتکل‌ها**: VLESS/VMess/Trojan/Shadowsocks/SOCKS/HTTP/Hysteria2/TUIC/WireGuard + Reality/TLS/utls/ws/grpc/httpupgrade/h2.
-- **اشتراک**: سازگار کامل با پنل سنایی (3x-ui) — base64/plain/JSON، هدر userinfo، dedup هوشمند، بروزرسانی بدون تکرار.
-- **حالت‌ها**: Fastest / Automatic / Manual با پروب واقعی (latency+jitter+loss).
-- **شبکه**: TUN (gvisor/mixed)، Split Tunneling (include/exclude)، DNS leak-safe (DoH از تونل + resolver مستقیم سرور)، rebind خودکار روی تعویض شبکه، Strict Route.
-- **امنیت**: URL اشتراک در AndroidKeyStore AES-GCM، بدون لاگ اسرار، راستی‌آزمایی SHA-256 و امضا در بروزرسانی.
-- **مجوز**: GPL-3.0 (سازگار با sing-box GPLv3). مستندات: `docs/`.
+Built with **Kotlin**, **Jetpack Compose**, and isolated engine lifecycles (`sing-box`, `OpenVPN`, `WireGuard`).
 
-## نسخه فعلی
+> **Note:** Version **`2.2.0` (`versionCode = 160`)** is preserved as the current release line (newer than `1.0.0`). Nothing is published automatically.
 
-**V1.1.1** (versionCode 153) — نسخه انتشار عمومی. تاریخچه کامل تغییرات: `RELEASE_NOTES.md`.
+---
 
-## نسخه‌های اندروید پشتیبانی‌شده
+## Features
 
-- حداقل: **Android 7.0 (API 24)**
-- تست‌شده روی: Android 16 (Xiaomi/HyperOS) — گزارش‌های دستگاه واقعی در `docs/`
-- معماری: **arm64-v8a** (APK منتشرشده)؛ سایر ABI از منبع قابل ساخت است
+- **Multi-Engine Architecture** — Isolated lifecycles for `sing-box` (libbox 1.14.x), `OpenVPN` (OpenVPN3 `:openvpn` process), and `WireGuard` (`sing-box` endpoint).
+- **Broad Configuration Import** — Share links (`vless://`, `vmess://`, `trojan://`, `ss://`, `hy2://`, `hysteria://`, `tuic://`, `socks://`, `http://`, `wireguard://`, `wg://`), `wg-quick` `.conf`, `.ovpn` files, Xray JSON, `sing-box` JSON, Clash/Meta YAML, subscriptions (base64/plain/gzip/JSON/YAML), QR camera/gallery, clipboard, and share intents.
+- **Plaintext VLESS/Trojan Toggle** — Enabled by default on fresh installs with a clear transport-encryption security warning; can be manually disabled in **Engine Management → Advanced Engine Options**.
+- **Intelligent VPN Conflict Detection** — Detects active external `TRANSPORT_VPN` services (without guessing the external app's name) and internal engine conflicts with clear notifications and in-app feedback.
+- **High-Refresh-Rate Support** — Adaptive native refresh-rate selection supporting **60Hz / 90Hz / 120Hz / 144Hz** displays while respecting Power Saver and Android thermal pressure.
+- **Smooth Connection Feedback** — Animated circular connecting arc around the hero Connect button, immediate cancellation during connect, and actionable localized error cards.
+- **Bilingual UI (EN / FA)** — Full English & Persian (RTL) interface with Light, Dark, and System themes (720+ verified string pairs).
+- **12-Topic Redacted Support System** — Structured diagnostic message builder with strict secret masking (`SupportRedactor`).
+- **Privacy & Security** — Encrypted storage (`AndroidKeyStore` AES-GCM), no plaintext credential logging, strict TLS certificate validation, and explicit security warnings.
 
-## پروتکل‌ها و موتورها
+---
 
-| موتور | نقش | وضعیت |
+## Supported Engines
+
+| Engine | Role | Status (`v2.2.0`) |
 |---|---|---|
-| sing-box (OT) | موتور پیش‌فرض و عملیاتی — VLESS/VMess/Trojan/SS/WG/Hysteria2/TUIC | عملیاتی ✓ |
-| OpenVPN | پروفایل‌های ovpn (UDP/TCP، failover بند، تشخیص تداخل تک‌کاربره) | عملیاتی ✓ |
-| WireGuard | تونل اختصاصی wg + هسته sing-box | عملیاتی ✓ (سلامت data-plane وابسته به provisioning سمت سرور است) |
-| AETHER / PSIPHON / AUTO | هسته‌های آینده | «به‌زودی» — قابل انتخاب نیستند، موتور فعال را عوض نمی‌کنند |
+| **sing-box** (`libbox.aar`, `libbox.so`) | Primary proxy & TUN core (VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, SOCKS, HTTP, AnyTLS) | **Active** |
+| **OpenVPN** (`openvpn:1.1.3-otared3`, `libovpn3.so`) | Isolated `:openvpn` process for `.ovpn` profiles | **Active** |
+| **WireGuard** (`wireguard-go` via `sing-box` endpoint) | Dedicated WireGuard tab (`wg-quick` & `wg://` / `wireguard://`) | **Active** |
+| Aether / Psiphon / Tor (Arti) / v2fly | Future engines (no binaries bundled in `v2.2.0`) | **Coming Soon** |
 
-## ساخت از منبع
+---
 
-پیش‌نیازها: JDK 21، Android SDK (compileSdk 35)، حداقل 4GB RAM برای R8.
+## Supported Protocols & Transports
+
+| Protocol | Transports / Features | Engine |
+|---|---|---|
+| VLESS | TCP, WebSocket, gRPC, HTTPUpgrade, TLS, REALITY, Vision (`xtls-rprx-vision`), Flow, SNI, ALPN, Fingerprint, IPv4/IPv6 | `sing-box` |
+| VMess | Base64 JSON & URL-style (`vmess://uuid@host:port?...`), TCP, WS, gRPC, HTTPUpgrade, TLS, SNI | `sing-box` |
+| Trojan | TCP, TLS, WS, gRPC, SNI, ALPN, Fingerprint | `sing-box` |
+| Shadowsocks | SIP002 & Legacy Base64, AEAD & 2022-blake3 ciphers | `sing-box` |
+| Hysteria2 / TUIC | TLS, SNI, ALPN, port hopping (`mport`), Salamander obfs, `udp_relay_mode`, `pinSHA256` | `sing-box` |
+| WireGuard | `wg-quick` `.conf` & `wg://`/`wireguard://`, IPv4/IPv6, AllowedIPs, PersistentKeepalive, DNS, MTU, `reserved` | `WireGuard` (`sing-box`) |
+| OpenVPN | `.ovpn` inline profiles, UDP/TCP, `tls-crypt`/`tls-auth`, CA/cert/key, user/pass, `keepalive`, cipher adaptation | `OpenVPN` |
+
+> **Honest Limitation — `xhttp` Transport:** The bundled `sing-box 1.14` core does **not** support `xhttp` / `splithttp`. OtaredVPN reports this transparently and never silently converts `xhttp` into WebSocket, gRPC, or HTTPUpgrade.
+
+---
+
+## Android Compatibility
+
+- **Minimum SDK:** Android 7.0 (API 24)
+- **Target / Compile SDK:** Android 15 (API 35)
+- **Tested Hardware Logs:** Xiaomi `2312DRA50G` · Android 16 (API 36)
+- **Packaged ABI:** `arm64-v8a`
+- **Package Name:** `io.otared.vpn`
+
+---
+
+## Installation
+
+1. Download `OtaredVPN-v2.2.0-release.apk` (or `OtaredVPN-v2.2.0-debug.apk` for testing) from the release package.
+2. Verify integrity against `SHA256SUMS.txt`.
+3. Install on an `arm64-v8a` Android device (Android 7.0+).
+4. Grant VPN permission when prompted (and Notification permission on Android 13+ for status & conflict alerts).
+5. Import a profile or subscription, select an engine, and tap **Connect**.
+
+For detailed instructions see [INSTALLATION.md](INSTALLATION.md). Note that `.aab` (Android App Bundle) is intended for store distribution and cannot be sideloaded directly like an APK.
+
+---
+
+## Building from Source
+
+Requirements: **JDK 17+**, **Android SDK (`compileSdk 35`)**.
 
 ```bash
-./gradlew :app:assembleRelease        # APK امضاشده (نیازمند keystore — بند امنیت پایین)
-./gradlew :app:bundleRelease          # AAB
-./gradlew :app:testDebugUnitTest      # ۷۲ تست واحد
-```
-
-امضای release از متغیرهای محیطی خوانده می‌شود (`OTARED_KEYSTORE`, `OTARED_KEYSTORE_PASS`, `OTARED_KEY_PASS`, `OTARED_KEY_ALIAS`) — **فایل keystore در این مخزن منتشر نمی‌شود** (`.gitignore`). برای debug بدون امضا:
-
-```bash
+./gradlew :core:test :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+./gradlew :app:bundleRelease
 ```
 
-وابستگی‌های محلی: `local-maven/` (همه چیز داخل مخزن است؛ نیازمند دانلود از اینترنت نیست جز وابستگی‌های Maven عمومی).
+Release signing is read strictly from environment variables (`OTARED_KEYSTORE`, `OTARED_KEYSTORE_PASS`, `OTARED_KEY_ALIAS`, `OTARED_KEY_PASS`). No keystore or signing credentials are stored in this repository. See [BUILD.md](BUILD.md).
 
-## نصب
+---
 
-1. APK را از Releases بگیرید و امضای آن را با `apksigner verify --print-certs` چک کنید.
-2. نصب کنید؛ اجازه VPN (dialup سیستم) و در Android 10+ اجازه نوتیفیکیشن را بدهید.
-3. کانفیگ را import کنید (فایل/QR/لینک share) یا از اشتراک استفاده کنید؛ Connect بزنید.
+## Documentation
 
-## محدودیت‌های شناخته‌شده (صادقانه)
+- [Features Overview](docs/features.md)
+- [Engines & Architecture](docs/engines.md) · [Architecture](docs/architecture.md)
+- [Supported Protocols](docs/protocols.md)
+- [Troubleshooting Guide](docs/troubleshooting.md)
+- [Installation Guide](INSTALLATION.md) · [Build Guide](BUILD.md)
+- [Changelog](CHANGELOG.md) · [Release Notes (`v2.2.0`)](RELEASE_NOTES_v2.2.0.md)
+- [Security Policy](SECURITY.md) · [Privacy Policy](PRIVACY.md) · [Support](SUPPORT.md)
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 
-- **WireGuard data-plane**: اگر سرور، peer را با تونل-IP دیگری re-provision کند، handshake پاسخ می‌شود ولی ترافیک برنمی‌گردد (AllowedIPs سمت سرور). تشخیص خودکار داخل اپ است — کانفیگ را از ارائه‌دهنده تازه کنید.
-- **تشخیص تک‌کاربره در WireGuard**: پروتکل WG مکانیزم سمت-سرورِ قابل‌اتکا برای «اتصال روی دستگاه دیگر» ندارد؛ اپ پیام نادرست نمایش نمی‌دهد (محدودیت پروتکل، نه اپ).
-- **AETHER/PSIPHON/AUTO**: در این نسخه فعال‌سازی ندارند (Coming Soon).
-- تست‌های استرس/طولانی (۱۰×/۵۰×/۱۰۰× connect-disconnect، سشن‌های چندساعته) نیازمند دستگاه واقعی هستند — چارچوب لغو/نسل‌بندی سشن در کد سیم‌کشی شده و ۷۲ تست واحد قفلش می‌کنند.
+---
 
-## امنیت
+## Security & Privacy
 
-- کلید خصوصی WG/رمزها/توکن‌ها هرگز در لاگ نمی‌روند (فقط fingerprint 8-hex).
-- اشتراک و اعتبارها در EncryptedStore (AndroidKeyStore AES-GCM).
-- PendingIMMUTABLE برای ویجت؛ receiver ویجت `exported=false`؛ Tile فقط با `BIND_QUICK_SETTINGS_TILE`.
-- keystore امضا فقط با متغیر محیطی — بدون credential در مخزن.
+- Zero private keys, passwords, UUIDs, tokens, or raw configs are written to outbound logs or support templates.
+- Subscription URLs and OpenVPN credentials are encrypted via `AndroidKeyStore` AES-GCM.
+- TLS certificate validation is never disabled globally.
+- See [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md).
+
+---
+
+## License
+
+The existing repository contains a `LICENSE` file referencing **GPL-3.0**. **Owner confirmation is required** prior to public GitHub publication to confirm license choice and attribution terms.
+
+---
+
+## Support
+
+Use the in-app **Support** screen (12 redacted ready-made topics) or see [SUPPORT.md](SUPPORT.md).

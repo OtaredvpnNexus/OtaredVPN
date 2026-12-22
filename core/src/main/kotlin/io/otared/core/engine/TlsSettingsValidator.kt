@@ -70,7 +70,7 @@ object TlsSettingsValidator {
     /** Validates TLS / fingerprint / plaintext rules for a profile before Xray/sing-box start. */
     fun validate(
         config: ServerConfig,
-        allowPlaintextVlessTrojan: Boolean = false,
+        allowPlaintextVlessTrojan: Boolean = true,
         enforceXrayTlsRules: Boolean = false,
     ): TlsValidationError? {
         if (isPlaintextVlessOrTrojan(config) && !allowPlaintextVlessTrojan) {

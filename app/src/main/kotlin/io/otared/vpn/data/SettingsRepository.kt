@@ -31,7 +31,11 @@ object SettingsRepository {
     // (null = none cached → the next AUTO connect re-measures).
     var cachedBestCore: String? = null; private set
     // Advanced engine options (persisted across restarts)
-    var allowPlaintextVlessTrojan: Boolean = false; private set
+    // Enabled by default on fresh installs so plaintext VLESS/Trojan profiles work
+    // immediately out of the box; clear security warning is shown and users can
+    // disable it manually at any time.
+    var allowPlaintextVlessTrojan: Boolean by androidx.compose.runtime.mutableStateOf(true)
+        private set
     var aetherMasqueSni: String = io.otared.core.engine.CoreProcessSpec.AETHER_DEFAULT_MASQUE_SNI; private set
     var psiphonRegion: String = ""; private set
     // Per-engine persisted enable/disable map (lazy init: disabled engines never load native cores)
@@ -141,7 +145,7 @@ object SettingsRepository {
             }
         }
         cachedBestCore = null
-        allowPlaintextVlessTrojan = prefs[booleanPreferencesKey("allowPlaintextVlessTrojan")] ?: false
+        allowPlaintextVlessTrojan = prefs[booleanPreferencesKey("allowPlaintextVlessTrojan")] ?: true
         aetherMasqueSni = prefs[stringPreferencesKey("aetherMasqueSni")]
             ?: io.otared.core.engine.CoreProcessSpec.AETHER_DEFAULT_MASQUE_SNI
         psiphonRegion = prefs[stringPreferencesKey("psiphonRegion")] ?: ""
@@ -198,6 +202,12 @@ object SettingsRepository {
             }
         }
         cachedBestCore = null
+    }
+
+    /** Updates the plaintext VLESS/Trojan toggle immediately in memory and persists it to DataStore. */
+    suspend fun setAllowPlaintextVlessTrojan(context: Context, enabled: Boolean) {
+        allowPlaintextVlessTrojan = enabled
+        context.dataStore.edit { it[booleanPreferencesKey("allowPlaintextVlessTrojan")] = enabled }
     }
 
     suspend fun setEngineEnabled(context: Context, id: io.otared.core.engine.EngineId, enabled: Boolean) {

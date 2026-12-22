@@ -253,11 +253,13 @@ object ConnectionCoordinator {
                 return
             }
 
-            // Part 3.F: Plaintext VLESS / Trojan requires explicit user opt-in
-            // and warning awareness — never silently connect unencrypted.
-            if (io.otared.core.engine.TlsSettingsValidator.isPlaintextVlessOrTrojan(selectedProfile.serverConfig) &&
-                !io.otared.vpn.data.SettingsRepository.allowPlaintextVlessTrojan
-            ) {
+            // Runtime TLS / plaintext validation — reads the exact persisted setting
+            // (enabled by default on clean installs, immediately reflects manual disable).
+            val tlsError = io.otared.core.engine.TlsSettingsValidator.validate(
+                selectedProfile.serverConfig,
+                allowPlaintextVlessTrojan = io.otared.vpn.data.SettingsRepository.allowPlaintextVlessTrojan,
+            )
+            if (tlsError == io.otared.core.engine.TlsSettingsValidator.TlsValidationError.PLAINTEXT_TRANSPORT_NOT_ALLOWED) {
                 val msg = "Plaintext ${selectedProfile.serverConfig.type.displayName} (security=none) has NO transport encryption. " +
                     "Enable 'Allow plaintext VLESS/Trojan' in Engine Management to connect."
                 EngineLog.step(context, "security: REFUSED plaintext profile — $msg")

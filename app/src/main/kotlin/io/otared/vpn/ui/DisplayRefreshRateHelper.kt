@@ -8,15 +8,15 @@ import io.otared.vpn.engine.EngineLog
 import io.otared.vpn.engine.ThermalGuard
 
 /**
- * Official Android high-refresh-rate & adaptive frame-pacing coordinator (90Hz / 120Hz).
+ * Official Android high-refresh-rate & adaptive frame-pacing coordinator (90Hz / 120Hz / 144Hz).
  *
  * Design principles:
- *  - NEVER forces 120Hz artificially on 60Hz displays (strictly selects from the
+ *  - NEVER forces 120Hz/144Hz artificially on 60Hz displays (strictly selects from the
  *    display's own native [android.view.Display.Mode] table matching current resolution).
  *  - Respects Android Power Saver ([PowerManager.isPowerSaveMode]) and Android Thermal API
  *    ([ThermalGuard.isUnderThermalPressure]) by releasing the high-Hz preference cleanly.
  *  - On Android 14–16 (API 34+), enables [android.view.Window.setFrameRateBoostOnTouchEnabled]
- *    so the system engages 120Hz on scroll/touch/animation and steps down automatically
+ *    so the system engages up to 144Hz on scroll/touch/animation and steps down automatically
  *    while idle (zero wasted idle CPU/GPU power).
  */
 object DisplayRefreshRateHelper {
@@ -28,12 +28,12 @@ object DisplayRefreshRateHelper {
         val refreshRate: Float,
     )
 
-    private const val MAX_TARGET_HZ = 120.5f
+    private const val MAX_TARGET_HZ = 144.5f
     private const val MIN_HIGH_HZ = 61.0f
 
     /**
      * Pure, JVM-testable mode selector. Returns the optimal native high-refresh
-     * [ModeSpec] matching current display resolution (up to 120Hz), or null when
+     * [ModeSpec] matching current display resolution (up to 144Hz), or null when
      * the display is 60Hz-only, Power Saver is active, or thermal pressure is elevated.
      */
     fun selectOptimalMode(

@@ -742,7 +742,7 @@
     <string name="engine_adv_masque_sni">Aether MASQUE SNI (default: www.chess.com)</string>
     <string name="engine_adv_psiphon_region">Psiphon exit country (2-letter ISO, blank = auto)</string>
     <string name="engine_adv_plaintext_title">Allow plaintext VLESS / Trojan</string>
-    <string name="engine_adv_plaintext_warning">Warning: Plaintext configs (security=none) provide NO transport encryption.</string>
+    <string name="engine_adv_plaintext_warning">Plaintext configurations do not provide transport encryption. Use only when you trust the connection environment and understand the security implications.</string>
     <string name="engine_adv_plaintext_dialog_title">Enable plaintext VLESS / Trojan?</string>
     <string name="engine_adv_plaintext_dialog_body">Plaintext VLESS and Trojan connections do NOT encrypt traffic on the transport layer. TLS and REALITY profiles are never downgraded automatically. Enable only if you explicitly trust the endpoint and understand the risk.</string>
     <string name="engine_adv_plaintext_confirm">I understand, enable</string>
@@ -757,4 +757,8 @@
     <string name="home_error_open_engines">Engine Settings</string>
     <string name="home_dismiss">Dismiss</string>
     <string name="status_error">Error</string>
+    <string name="vpn_conflict_external_title">Another VPN connection is active</string>
+    <string name="vpn_conflict_external_body">Your device is currently connected to another VPN service. Disconnect the existing VPN connection before connecting to OtaredVPN.</string>
+    <string name="vpn_conflict_internal_title">Another OtaredVPN connection is active</string>
+    <string name="vpn_conflict_internal_body">An existing VPN connection is running. Disconnect the current connection before starting another engine.</string>
 </resources>

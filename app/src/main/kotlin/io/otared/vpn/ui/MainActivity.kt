@@ -159,6 +159,14 @@ class MainActivity : ComponentActivity() {
                     EngineLog.step(this, "license: LOCKED — connect refused (main toggle)")
                     return
                 }
+                val conflict = io.otared.vpn.engine.VpnConflictDetector.checkBeforeStart(this)
+                if (conflict.kind == io.otared.vpn.engine.VpnConflictDetector.ConflictKind.EXTERNAL_VPN_ACTIVE) {
+                    io.otared.vpn.engine.EngineController.onServiceFailed(
+                        io.otared.vpn.engine.Alert.CREATE_SERVICE,
+                        getString(R.string.vpn_conflict_external_body),
+                    )
+                    return
+                }
                 val intent = VpnService.prepare(this)
                 if (intent != null) {
                     vpnPermissionLauncher.launch(intent)

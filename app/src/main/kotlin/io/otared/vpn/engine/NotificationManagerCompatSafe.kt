@@ -18,6 +18,30 @@ object NotificationManagerCompatSafe {
     private const val TRADE_ALERT_ID = 8
     private const val DISCONNECT_WARNING_ID = 9
     private const val UNEXPECTED_DISCONNECT_ID = 10
+    private const val VPN_CONFLICT_ID = 11
+
+    /** Shows an accurate VPN conflict notification without guessing external app names. */
+    fun vpnConflictNotice(context: Context, kind: VpnConflictDetector.ConflictKind) {
+        if (!canNotify(context) || kind == VpnConflictDetector.ConflictKind.NONE) return
+        val title = context.getString(
+            if (kind == VpnConflictDetector.ConflictKind.EXTERNAL_VPN_ACTIVE) R.string.vpn_conflict_external_title
+            else R.string.vpn_conflict_internal_title,
+        )
+        val body = context.getString(
+            if (kind == VpnConflictDetector.ConflictKind.EXTERNAL_VPN_ACTIVE) R.string.vpn_conflict_external_body
+            else R.string.vpn_conflict_internal_body,
+        )
+        val builder = NotificationCompat.Builder(context, "alerts")
+            .setSmallIcon(R.drawable.ic_wordmark)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(contentIntent(context))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+        notifySafely(context, VPN_CONFLICT_ID, builder.build(), foreground = false)
+    }
 
     /**
      * Fires ONLY when a genuinely predictable scheduled disconnect is 10 seconds away

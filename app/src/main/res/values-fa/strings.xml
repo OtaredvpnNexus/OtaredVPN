@@ -742,7 +742,7 @@
     <string name="engine_adv_masque_sni">SNI پروتکل MASQUE در Aether (پیش‌فرض: www.chess.com)</string>
     <string name="engine_adv_psiphon_region">کشور خروجی Psiphon (کد دوحرفی، خالی = خودکار)</string>
     <string name="engine_adv_plaintext_title">اجازه اتصال غیررمزنگاری‌شده VLESS / Trojan</string>
-    <string name="engine_adv_plaintext_warning">هشدار: کانفیگ‌های بدون رمزنگاری (security=none) هیچ رمزنگاری در لایه انتقال ندارند.</string>
+    <string name="engine_adv_plaintext_warning">پیکربندی‌های بدون رمزنگاری (Plaintext) هیچ رمزنگاری در لایه انتقال ارائه نمی‌دهند. تنها زمانی استفاده کنید که به محیط اتصال اطمینان دارید و پیامدهای امنیتی آن را می‌پذیرید.</string>
     <string name="engine_adv_plaintext_dialog_title">فعال‌سازی VLESS / Trojan غیررمزنگاری‌شده؟</string>
     <string name="engine_adv_plaintext_dialog_body">اتصال‌های VLESS و Trojan بدون TLS/REALITY هیچ رمزنگاری در لایه انتقال ندارند. پروفایل‌های TLS و REALITY هرگز به‌صورت خودکار تنزل داده نمی‌شوند. فقط در صورت آگاهی کامل از ریسک امنیتی آن را فعال کنید.</string>
     <string name="engine_adv_plaintext_confirm">متوجه شدم، فعال کن</string>
@@ -757,4 +757,8 @@
     <string name="home_error_open_engines">تنظیمات موتورها</string>
     <string name="home_dismiss">بستن</string>
     <string name="status_error">خطا</string>
+    <string name="vpn_conflict_external_title">یک اتصال VPN دیگر فعال است</string>
+    <string name="vpn_conflict_external_body">دستگاه شما در حال حاضر به یک سرویس VPN دیگر متصل است. پیش از اتصال به OtaredVPN، اتصال VPN فعلی را قطع کنید.</string>
+    <string name="vpn_conflict_internal_title">یک اتصال دیگر در OtaredVPN فعال است</string>
+    <string name="vpn_conflict_internal_body">یک اتصال VPN در حال اجرا است. پیش از راه‌اندازی موتور دیگر، اتصال فعلی را قطع کنید.</string>
 </resources>

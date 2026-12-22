@@ -1,0 +1,41 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew :core:test :app:testDebugUnitTest --no-daemon
+
+      - name: Build Debug & Release artifacts
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --no-daemon
+
+      - name: Upload Release APK (unsigned unless signing secrets configured)
+        uses: actions/upload-artifact@v4
+        with:
+          name: OtaredVPN-release-artifacts
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
