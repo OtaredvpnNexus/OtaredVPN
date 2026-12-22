@@ -761,4 +761,8 @@
     <string name="vpn_conflict_external_body">دستگاه شما در حال حاضر به یک سرویس VPN دیگر متصل است. پیش از اتصال به OtaredVPN، اتصال VPN فعلی را قطع کنید.</string>
     <string name="vpn_conflict_internal_title">یک اتصال دیگر در OtaredVPN فعال است</string>
     <string name="vpn_conflict_internal_body">یک اتصال VPN در حال اجرا است. پیش از راه‌اندازی موتور دیگر، اتصال فعلی را قطع کنید.</string>
+    <string name="ovpn_reset_password">ریست پسورد</string>
+    <string name="ovpn_reset_password_hint">نام کاربری و رمز عبور جدید را برای این پروفایل OpenVPN وارد کنید. به‌صورت رمزنگاری‌شده ذخیره می‌شود و در اتصال بعدی استفاده خواهد شد.</string>
+    <string name="ovpn_credentials_updated">نام کاربری و رمز عبور OpenVPN به‌روزرسانی شد</string>
+    <string name="traffic_no_ipv6">IPv6 ندارد</string>
 </resources>

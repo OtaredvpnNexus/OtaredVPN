@@ -72,6 +72,7 @@ fun OpenVpnScreen() {
     // the core ran Creds: UsernameEmpty/PasswordEmpty.
     var pendingPermissionCreds by remember { mutableStateOf<Pair<String, String>?>(null) }
     var credsProfile by remember { mutableStateOf<OvpnProfile?>(null) }
+    var resetCredsProfile by remember { mutableStateOf<OvpnProfile?>(null) }
 
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -154,6 +155,10 @@ fun OpenVpnScreen() {
             } else it
             Text(text, style = OtaredTypography.label, color = MaterialTheme.colorScheme.error)
         }
+        toast?.let { msg ->
+            Spacer(Modifier.height(6.dp))
+            Text(msg, style = OtaredTypography.label, color = MaterialTheme.colorScheme.secondary)
+        }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { fileLauncher.launch("*/*") }) { Text(stringResource(R.string.ovpn_import_file)) }
@@ -210,6 +215,9 @@ fun OpenVpnScreen() {
                                 }
                             }
                         }
+                    },
+                    onResetPassword = {
+                        resetCredsProfile = profile
                     },
                     onDelete = {
                         if (isEngaged) OpenVpnEngine.disconnect()
@@ -361,6 +369,55 @@ fun OpenVpnScreen() {
             dismissButton = { TextButton(onClick = { credsProfile = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+    resetCredsProfile?.let { profile ->
+        val storedCreds = remember(profile.id) {
+            runCatching { io.otared.vpn.data.OvpnCredentialsStore.get(profile.id) }.getOrNull()
+        }
+        var newUser by remember(profile.id) { mutableStateOf(storedCreds?.first ?: "") }
+        var newPass by remember(profile.id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { resetCredsProfile = null },
+            title = { Text(stringResource(R.string.ovpn_reset_password)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.ovpn_reset_password_hint),
+                        style = OtaredTypography.label,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = newUser,
+                        onValueChange = { newUser = it },
+                        placeholder = { Text(stringResource(R.string.username)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = newPass,
+                        onValueChange = { newPass = it },
+                        placeholder = { Text(stringResource(R.string.password)) },
+                        singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newUser.isBlank()) {
+                        toast = context.getString(R.string.ovpn_credentials_required)
+                        return@TextButton
+                    }
+                    OpenVpnEngine.updateCredentials(context, profile, newUser, newPass)
+                    toast = context.getString(R.string.ovpn_credentials_updated)
+                    resetCredsProfile = null
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { resetCredsProfile = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 }
 
 @Composable
@@ -369,6 +426,7 @@ private fun OvpnProfileCardRow(
     isConnected: Boolean,
     engaged: Boolean,
     onToggle: () -> Unit,
+    onResetPassword: () -> Unit,
     onDelete: () -> Unit,
 ) {
     if (isConnected) {
@@ -381,6 +439,7 @@ private fun OvpnProfileCardRow(
             txBytes = stats.txBytes,
             durationMs = io.otared.core.util.SessionClock.since(stats.connectedAt),
             onToggle = onToggle,
+            onResetPassword = onResetPassword,
             onDelete = onDelete,
         )
     } else {
@@ -392,6 +451,7 @@ private fun OvpnProfileCardRow(
             txBytes = 0,
             durationMs = 0,
             onToggle = onToggle,
+            onResetPassword = onResetPassword,
             onDelete = onDelete,
         )
     }
@@ -441,6 +501,7 @@ private fun ProfileCard(
     txBytes: Long,
     durationMs: Long,
     onToggle: () -> Unit,
+    onResetPassword: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Column(
@@ -488,7 +549,10 @@ private fun ProfileCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onResetPassword) {
+                Text(stringResource(R.string.ovpn_reset_password), color = MaterialTheme.colorScheme.secondary)
+            }
             TextButton(onClick = onDelete) {
                 Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
             }

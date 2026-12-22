@@ -63,20 +63,30 @@ class MainActivity : ComponentActivity() {
     private var licenseDone by androidx.compose.runtime.mutableStateOf(false)
     private var inSafeMode by androidx.compose.runtime.mutableStateOf(false)
 
+    companion object {
+        private val firstColdFrameLogged = java.util.concurrent.atomic.AtomicBoolean(false)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val activityStartElapsedMs = android.os.SystemClock.elapsedRealtime()
         super.onCreate(savedInstanceState)
         DisplayRefreshRateHelper.applyTo(this)
         applyLocale()
         consumeImportIntent(intent)
         licenseDone = LicenseGate.isUnlocked()
         inSafeMode = BootGuard.safeMode
-        // Phase 1 BootGuard fix + v2.1.1 cold-start first-frame timing telemetry
+        // Phase 1 BootGuard fix + honest cold vs warm first-frame timing telemetry
+        // (fixes the v2.2.0 log bug where recreating MainActivity inside an already-running
+        // process subtracted processAttachElapsedMs and logged TTID=51095ms).
         window.decorView.post {
             if (!inSafeMode) BootGuard.markUiAlive(this)
-            val attachAt = OtaredApplication.instance.processAttachElapsedMs
-            if (attachAt > 0L) {
-                val ttidMs = android.os.SystemClock.elapsedRealtime() - attachAt
-                EngineLog.step(this, "startup: first frame drawn (TTID=${ttidMs}ms)")
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (firstColdFrameLogged.compareAndSet(false, true)) {
+                val attachAt = OtaredApplication.instance.processAttachElapsedMs
+                val base = if (attachAt > 0L) attachAt else activityStartElapsedMs
+                EngineLog.step(this, "startup: first frame drawn (TTID=${(now - base).coerceAtLeast(0L)}ms, cold)")
+            } else {
+                EngineLog.step(this, "startup: activity frame drawn (warm=${(now - activityStartElapsedMs).coerceAtLeast(0L)}ms)")
             }
         }
         setContent {

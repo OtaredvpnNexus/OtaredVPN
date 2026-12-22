@@ -232,6 +232,33 @@ object OpenVpnEngine {
         _lastError.value = null
     }
 
+    /**
+     * Real credential update ("Reset Password") for an existing OpenVPN profile:
+     * updates the encrypted persistent store AND the in-memory credential cache
+     * immediately, and clears any stale AUTH_FAILED / CONCURRENT_SESSION errors
+     * so the next Connect uses the new credentials without re-importing the profile.
+     * Never logs username or password values.
+     */
+    fun updateCredentials(context: Context, profile: OvpnProfile, username: String, password: String) {
+        val cleanUser = username.trim()
+        io.otared.vpn.data.OvpnCredentialsStore.put(profile.id, cleanUser, password)
+        if (cleanUser.isNotBlank() || password.isNotBlank()) {
+            profileCreds[profile.id] = cleanUser to password
+        } else {
+            profileCreds.remove(profile.id)
+        }
+        if (activeProfile?.id == profile.id) {
+            lastUsername = cleanUser.ifBlank { null }
+            lastPassword = password.ifBlank { null }
+        }
+        concurrentRejectHandled = false
+        _authState.value = AuthState.IDLE
+        _authMessage.value = null
+        _lastError.value = null
+        _lastDisconnectCause.value = io.otared.core.engine.DisconnectCause.NONE
+        EngineLog.step(context, "ovpn: credentials updated for profile id=${profile.id} (encrypted store + memory synced)")
+    }
+
     /** Auth/concurrency user-facing message (English, per brief item 10). */
     private val _authMessage = MutableStateFlow<String?>(null)
     val authMessage: StateFlow<String?> = _authMessage
@@ -2715,6 +2742,7 @@ object OpenVpnEngine {
             }.getOrDefault(false)
             if (_state.value == OvpnState.DISCONNECTING) {
                 finishSession()
+                VpnConflictDetector.recordOwnTunnelClosed()
                 _state.value = OvpnState.DISCONNECTED
                 EngineLog.step(
                     app,

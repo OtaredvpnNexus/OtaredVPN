@@ -1361,7 +1361,10 @@ class OtaredVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                     // reclaim helps, so keep watching a little longer.
                     if (attempt >= 3) runCatching { forceCloseStaleTunFds() }
                 }
-                if (released) EngineLog.step(this@OtaredVpnService, "tunnel closed — tun released")
+                if (released) {
+                    VpnConflictDetector.recordOwnTunnelClosed()
+                    EngineLog.step(this@OtaredVpnService, "tunnel closed — tun released")
+                }
                 else {
                     // v2.9.20: only OUR fds keep a tun alive. If this process
                     // holds no /dev/tun fd, the lingering interface belongs to
@@ -1860,7 +1863,10 @@ class OtaredVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                 val target = runCatching { android.system.Os.readlink("/proc/self/fd/$fd") }.getOrNull() ?: ""
                 if (!target.contains("tun")) { tunFdNumbers.remove(fd); continue }
                 val closed = runCatching { android.os.ParcelFileDescriptor.adoptFd(fd).close() }
-                if (closed.isSuccess) EngineLog.step(this, "stale tun fd=$fd force-closed ($target)")
+                if (closed.isSuccess) {
+            VpnConflictDetector.recordOwnTunnelClosed()
+            EngineLog.step(this, "stale tun fd=$fd force-closed ($target)")
+        }
                 tunFdNumbers.remove(fd)
             }
         }

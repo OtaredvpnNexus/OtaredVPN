@@ -354,7 +354,12 @@ private fun VpnIpCard(
         InfoRow(stringResource(R.string.traffic_config), active.configName)
         InfoRow(stringResource(R.string.traffic_tunnel_ip), active.tunnelIp ?: "—")
         InfoRow(stringResource(R.string.traffic_public_v4), ipInfo?.ipv4 ?: "—")
-        InfoRow(stringResource(R.string.traffic_public_v6), ipInfo?.ipv6 ?: "—")
+        val v6Display = when {
+            ipInfo == null || measuring -> "—"
+            ipInfo.ipv6.isNullOrBlank() -> stringResource(R.string.traffic_no_ipv6)
+            else -> ipInfo.ipv6
+        }
+        InfoRow(stringResource(R.string.traffic_public_v6), v6Display)
         InfoRow(
             stringResource(R.string.traffic_isp),
             listOfNotNull(ipInfo?.isp, ipInfo?.country).joinToString(" · ").ifBlank { "—" },

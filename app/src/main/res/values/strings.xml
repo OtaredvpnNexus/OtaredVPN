@@ -761,4 +761,8 @@
     <string name="vpn_conflict_external_body">Your device is currently connected to another VPN service. Disconnect the existing VPN connection before connecting to OtaredVPN.</string>
     <string name="vpn_conflict_internal_title">Another OtaredVPN connection is active</string>
     <string name="vpn_conflict_internal_body">An existing VPN connection is running. Disconnect the current connection before starting another engine.</string>
+    <string name="ovpn_reset_password">Reset Password</string>
+    <string name="ovpn_reset_password_hint">Enter a new username and password for this OpenVPN profile. Saved securely and used on the next connection.</string>
+    <string name="ovpn_credentials_updated">OpenVPN credentials updated</string>
+    <string name="traffic_no_ipv6">No IPv6</string>
 </resources>

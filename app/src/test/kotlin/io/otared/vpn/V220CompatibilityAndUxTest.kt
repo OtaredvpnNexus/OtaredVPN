@@ -82,5 +82,16 @@ class V220CompatibilityAndUxTest {
         // When our own engine is active, TRANSPORT_VPN is NOT an external conflict
         val selfActive = VpnConflictDetector.evaluate(hasExternalVpnTransport = true, activeOwnEngine = "sing-box", requestedEngine = "sing-box")
         assertEquals(VpnConflictDetector.ConflictKind.NONE, selfActive.kind)
+
+        // During our own 10s post-stop teardown grace window, stale TRANSPORT_VPN is ignored
+        val duringGrace = VpnConflictDetector.evaluate(
+            hasExternalVpnTransport = true,
+            activeOwnEngine = null,
+            requestedEngine = "sing-box",
+            inOwnTeardownGrace = true,
+        )
+        assertEquals(VpnConflictDetector.ConflictKind.NONE, duringGrace.kind)
+        assertTrue(VpnConflictDetector.isWithinOwnTeardownGrace(nowElapsedMs = 5_000L, closedAtElapsedMs = 2_000L))
+        assertTrue(!VpnConflictDetector.isWithinOwnTeardownGrace(nowElapsedMs = 15_000L, closedAtElapsedMs = 2_000L))
     }
 }
