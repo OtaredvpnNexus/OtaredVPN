@@ -1,11 +1,18 @@
 build/
 .gradle/
+.kotlin/
 local.properties
 .idea/
 *.iml
 app/build/
 core/build/
 upload/*
+# Build artifacts and OS metadata
+*.apk
+*.aab
+*.idsig
+.DS_Store
+Thumbs.db
 # V1.1.1 (Part 19): signing credentials must never reach the public repository
 keystore/
 *.jks

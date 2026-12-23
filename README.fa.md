@@ -1,0 +1,115 @@
+<div dir="rtl">
+
+# OtaredVPN — کلاینت پیشرفته VPN برای اندروید
+
+[English README](README.md) | **فارسی**
+
+یک اپلیکیشن مدرن VPN برای اندروید با تمرکز بر پایداری، سرعت، بهره‌وری مصرف باتری و اتصال چندموتوره.
+
+ساخته‌شده با **Kotlin**، **Jetpack Compose** و چرخه حیات ایزوله برای هسته‌های (`sing-box`، `OpenVPN` و `WireGuard`).
+
+> **یادداشت:** نسخه **`2.2.0` (`versionCode = 160`)** به‌عنوان خط انتشار فعلی حفظ شده است. هیچ انتشار یا تغییری به‌صورت خودکار انجام نمی‌شود.
+
+---
+
+## قابلیت‌های کلیدی
+
+- **معماری چندموتوره** — چرخه حیات مستقل و ایزوله برای `sing-box` (`libbox 1.14.x`)، `OpenVPN` (فرآیند مجزای `:openvpn` با OpenVPN 3) و `WireGuard` (endpoint داخل `sing-box`).
+- **پشتیبانی گسترده از Import کانفیگ** — لینک‌های اشتراک‌گذاری (`vless://`, `vmess://`, `trojan://`, `ss://`, `hy2://`, `hysteria://`, `tuic://`, `socks://`, `http://`, `wireguard://`, `wg://`)، فایل‌های `wg-quick` (`.conf`)، فایل‌های `.ovpn`، JSONهای Xray و `sing-box`، فایل‌های Clash/Meta YAML، اشتراک‌ها (base64/plain/gzip/JSON/YAML)، اسکن QR از دوربین/گالری، کلیپ‌بورد و Share Intent.
+- **گزینه Allow plaintext VLESS / Trojan** — در نصب تازه به‌صورت پیش‌فرض فعال است و هشدار امنیتی واضح نمایش می‌دهد؛ قابل غیرفعال‌سازی دستی در **مدیریت هسته‌ها ← گزینه‌های پیشرفته هسته**.
+- **تشخیص هوشمند تداخل VPN** — تشخیص سرویس فعال خارجی (`TRANSPORT_VPN`) با پنجره مهلت ۱۰ ثانیه‌ای پس از قطع اتصال داخلی برای جلوگیری از هشدارهای کاذب.
+- **پشتیبانی از نمایشگرهای High-Refresh-Rate** — تنظیم تطبیقی نرخ تازه‌سازی **60Hz / 90Hz / 120Hz / 144Hz** با رعایت Power Saver و وضعیت حرارتی دستگاه.
+- **مدیریت ساختاریافته خطاها** — دسته‌بندی ۱۱گانه خطاها (`EngineErrorCategory`)، تفکیک لغو عمدی کاربر (`USER_CANCELLED`) از خطای واقعی و عدم قفل شدن `Coordinator` در وضعیت `ERROR`.
+- **بهینه‌سازی مصرف باتری، CPU و RAM** — پولینگ تطبیقی `TrafficStats` (۱.۵ ثانیه روشن / ۱۰ ثانیه خاموش)، Watchdog سازگار با Doze (`15s / 45s / 60s`)، سقف حافظه برای لاگ‌های OpenVPN (`512` خط) و توقف تایمرهای ۱ هرتز رابط کاربری در پس‌زمینه (`repeatOnLifecycle`).
+- **رابط کاربری دوزبانه (فارسی / انگلیسی)** — پشتیبانی کامل از RTL و تم‌های روشن، تیره و سیستم.
+- **سیستم پشتیبانی ۱۲ موضوعی** — تولید گزارش عیب‌یابی با ماسک کردن خودکار اطلاعات حساس (`SupportRedactor`).
+- **امنیت و حریم خصوصی** — ذخیره‌سازی رمزنگاری‌شده (`AndroidKeyStore` AES-GCM)، عدم ثبت کلید/رمز/UUID در لاگ‌ها و حفظ اعتبارسنجی TLS.
+
+---
+
+## هسته‌های پشتیبانی‌شده
+
+| هسته | نقش | وضعیت (`v2.2.0`) |
+|---|---|---|
+| **sing-box** (`libbox.aar`, `libbox.so`) | هسته اصلی Proxy و TUN (`VLESS`, `VMess`, `Trojan`, `Shadowsocks`, `Hysteria2`, `TUIC`, `SOCKS`, `HTTP`, `AnyTLS`) | **فعال** |
+| **OpenVPN** (`openvpn:1.1.3-otared3`, `libovpn3.so`) | فرآیند مجزای `:openvpn` برای پروفایل‌های `.ovpn` | **فعال** |
+| **WireGuard** (`wireguard-go` داخل `sing-box`) | تب اختصاصی WireGuard (`wg-quick` و `wg://` / `wireguard://`) | **فعال** |
+| Aether / Psiphon / Tor (Arti) / v2fly | هسته‌های آینده (بدون باینری بسته‌بندی‌شده در `v2.2.0`) | **به‌زودی** |
+
+---
+
+## پروتکل‌ها و ترنسپورت‌های پشتیبانی‌شده
+
+| پروتکل | قابلیت‌ها و ترنسپورت‌ها | هسته |
+|---|---|---|
+| VLESS | TCP, WebSocket, gRPC, HTTPUpgrade, TLS, REALITY, Vision (`xtls-rprx-vision`), Flow, SNI, ALPN, Fingerprint, IPv4/IPv6 | `sing-box` |
+| VMess | Base64 JSON و فرمت URL، TCP, WS, gRPC, HTTPUpgrade, TLS, SNI | `sing-box` |
+| Trojan | TCP, TLS, WS, gRPC, SNI, ALPN, Fingerprint | `sing-box` |
+| Shadowsocks | SIP002 و Legacy Base64، رمزهای AEAD و 2022-blake3 | `sing-box` |
+| Hysteria2 / TUIC | TLS, SNI, ALPN, `mport`, Salamander obfs, `udp_relay_mode`, `pinSHA256` | `sing-box` |
+| WireGuard | `wg-quick` `.conf` و `wg://` / `wireguard://`, IPv4/IPv6, AllowedIPs, PersistentKeepalive, DNS, MTU, `reserved` | `WireGuard` (`sing-box`) |
+| OpenVPN | پروفایل‌های inline `.ovpn`, UDP/TCP, `tls-crypt`/`tls-auth`, CA/cert/key, user/pass, `keepalive`, سازگاری cipher | `OpenVPN` |
+
+> **محدودیت واقعی ترنسپورت `xhttp`:** هسته `sing-box 1.14` موجود از `xhttp` / `splithttp` پشتیبانی **نمی‌کند**. OtaredVPN این مورد را به‌صورت شفاف با کد `[UNSUPPORTED_TRANSPORT]` گزارش می‌دهد و هرگز کانفیگ `xhttp` را بی‌صدا به `ws`، `grpc` یا `httpupgrade` تبدیل نمی‌کند.
+
+---
+
+## سازگاری اندروید
+
+- **حداقل SDK:** اندروید ۷.۰ (API 24)
+- **Target / Compile SDK:** اندروید ۱۵ (API 35)
+- **دستگاه تست‌شده در لاگ‌ها:** Xiaomi `2312DRA50G` · اندروید ۱۶ (API 36)
+- **معماری بسته‌بندی‌شده (ABI):** `arm64-v8a`
+- **نام پکیج:** `io.otared.vpn` (نسخه Debug: `io.otared.vpn.debug`)
+
+---
+
+## نصب
+
+1. فایل `OtaredVPN-v2.2.0-release-installable.apk` (یا `OtaredVPN-v2.2.0-debug.apk` برای تست مستقل) را از بخش Releases دریافت کنید.
+2. صحت فایل را با `SHA256SUMS.txt` بررسی کنید.
+3. روی دستگاه اندرویدی با معماری `arm64-v8a` نصب کنید.
+4. مجوز VPN و (در اندروید ۱۳+) مجوز اعلان را تأیید کنید.
+5. کانفیگ یا اشتراک خود را وارد کرده و روی **اتصال (Connect)** بزنید.
+
+برای جزئیات بیشتر به [INSTALLATION.md](INSTALLATION.md) مراجعه کنید. فایل `.aab` مخصوص انتشار در فروشگاه است و مستقیم روی گوشی نصب نمی‌شود.
+
+---
+
+## ساخت از سورس (Build)
+
+پیشنیازها: **JDK 17+** و **Android SDK (`compileSdk 35`)**.
+
+</div>
+
+```bash
+./gradlew :core:test :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+./gradlew :app:bundleRelease
+```
+
+<div dir="rtl">
+
+امضای نسخه Release فقط از متغیرهای محیطی (`OTARED_KEYSTORE`, `OTARED_KEYSTORE_PASS`, `OTARED_KEY_ALIAS`, `OTARED_KEY_PASS`) خوانده می‌شود و هیچ keystore یا اطلاعات حساسی در مخزن نگهداری نمی‌شود. جزئیات بیشتر در [BUILD.md](BUILD.md).
+
+---
+
+## مستندات
+
+- [معرفی قابلیت‌ها](docs/features.md)
+- [معماری هسته‌ها](docs/engines.md) · [معماری کلی](docs/ARCHITECTURE.md)
+- [پروتکل‌های پشتیبانی‌شده](docs/protocols.md)
+- [راهنمای عیب‌یابی](docs/troubleshooting.md)
+- [راهنمای نصب](INSTALLATION.md) · [راهنمای بیلد](BUILD.md)
+- [تغییرات (Changelog)](CHANGELOG.md) · [یادداشت انتشار `v2.2.0`](RELEASE_NOTES_v2.2.0.md)
+- [سیاست امنیتی](SECURITY.md) · [حریم خصوصی](PRIVACY.md) · [پشتیبانی](SUPPORT.md)
+- [مشارکت](CONTRIBUTING.md) · [منشور رفتاری](CODE_OF_CONDUCT.md)
+
+---
+
+## مجوز (License)
+
+فایل `LICENSE` موجود در مخزن از مجوز **GPL-3.0** پیروی می‌کند. برای جزئیات حقوقی و بسته‌های شخص ثالث به [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) مراجعه کنید.
+
+</div>

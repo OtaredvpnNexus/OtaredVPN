@@ -1,5 +1,7 @@
 # OtaredVPN — Advanced Android VPN Client
 
+**English** | [فارسی (Persian)](README.fa.md)
+
 A modern Android VPN application focused on performance, reliability, and multi-engine connectivity.
 
 Built with **Kotlin**, **Jetpack Compose**, and isolated engine lifecycles (`sing-box`, `OpenVPN`, `WireGuard`).
