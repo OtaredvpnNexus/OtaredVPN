@@ -4,11 +4,52 @@
 
 [English README](README.md) | **فارسی**
 
+<p align="center">
+  <img src="assets/banners/hero-banner.png" alt="OtaredVPN Banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src="assets/logo/otaredvpn-logo.png" alt="OtaredVPN Logo" width="84" />
+</p>
+
 یک اپلیکیشن مدرن VPN برای اندروید با تمرکز بر پایداری، سرعت، بهره‌وری مصرف باتری و اتصال چندموتوره.
 
 ساخته‌شده با **Kotlin**، **Jetpack Compose** و چرخه حیات ایزوله برای هسته‌های (`sing-box`، `OpenVPN` و `WireGuard`).
 
 > **یادداشت:** نسخه **`2.2.0` (`versionCode = 160`)** به‌عنوان خط انتشار فعلی حفظ شده است. هیچ انتشار یا تغییری به‌صورت خودکار انجام نمی‌شود.
+
+---
+
+## پیش‌نمایش تیزر
+
+<p align="center">
+  <a href="assets/banners/otaredvpn-teaser.mp4">
+    <img src="assets/banners/otaredvpn-teaser.gif" alt="OtaredVPN Teaser" width="85%" />
+  </a>
+  <br />
+  <sub>برای مشاهده ویدیوی تیزر با کیفیت کامل (<code>assets/banners/otaredvpn-teaser.mp4</code>) روی پیش‌نمایش کلیک کنید.</sub>
+</p>
+
+---
+
+## نمای تصویری برنامه
+
+### تب‌های برنامه (Home · OpenVPN · WireGuard · Traffic)
+<p align="center">
+  <img src="assets/screenshots/tabs-showcase.png" alt="OtaredVPN Tabs Showcase" width="100%" />
+</p>
+
+### حالت ترید (Trade Mode — نظارت پایداری بدون نشت)
+<p align="center">
+  <img src="assets/posters/trade-mode.png" alt="OtaredVPN Trade Mode" width="100%" />
+</p>
+
+### معماری چندموتوره
+<p align="center">
+  <img src="assets/posters/engine-architecture.png" alt="OtaredVPN Engine Architecture" width="100%" />
+</p>
+
+*(توضیح: تصاویر بالا طرح‌های گرافیکی نمایشی هماهنگ با تم تاریک و قابلیت‌های واقعی OtaredVPN هستند.)*
 
 ---
 

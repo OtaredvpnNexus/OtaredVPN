@@ -2,11 +2,52 @@
 
 **English** | [فارسی (Persian)](README.fa.md)
 
+<p align="center">
+  <img src="assets/banners/hero-banner.png" alt="OtaredVPN Banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src="assets/logo/otaredvpn-logo.png" alt="OtaredVPN Logo" width="84" />
+</p>
+
 A modern Android VPN application focused on performance, reliability, and multi-engine connectivity.
 
 Built with **Kotlin**, **Jetpack Compose**, and isolated engine lifecycles (`sing-box`, `OpenVPN`, `WireGuard`).
 
 > **Note:** Version **`2.2.0` (`versionCode = 160`)** is preserved as the current release line (newer than `1.0.0`). Nothing is published automatically.
+
+---
+
+## Teaser Preview
+
+<p align="center">
+  <a href="assets/banners/otaredvpn-teaser.mp4">
+    <img src="assets/banners/otaredvpn-teaser.gif" alt="OtaredVPN Teaser" width="85%" />
+  </a>
+  <br />
+  <sub>Click preview to open full-resolution H.264 teaser video (<code>assets/banners/otaredvpn-teaser.mp4</code>)</sub>
+</p>
+
+---
+
+## Visual Overview
+
+### App Tabs (Home · OpenVPN · WireGuard · Traffic)
+<p align="center">
+  <img src="assets/screenshots/tabs-showcase.png" alt="OtaredVPN Tabs Showcase" width="100%" />
+</p>
+
+### Trade Mode (Zero-Leak Stability Monitoring)
+<p align="center">
+  <img src="assets/posters/trade-mode.png" alt="OtaredVPN Trade Mode" width="100%" />
+</p>
+
+### Multi-Engine Architecture
+<p align="center">
+  <img src="assets/posters/engine-architecture.png" alt="OtaredVPN Engine Architecture" width="100%" />
+</p>
+
+*(Note: Visual showcase graphics above are illustrative brand concepts matching OtaredVPN's dark-mode design and active features.)*
 
 ---
 

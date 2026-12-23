@@ -18,3 +18,5 @@
 *.ttf binary
 *.otf binary
 *.zip binary
+*.mp4 binary
+*.gif binary
