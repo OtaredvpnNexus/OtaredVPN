@@ -30,24 +30,32 @@ Built with **Kotlin**, **Jetpack Compose**, and isolated engine lifecycles (`sin
 
 ---
 
-## Visual Overview
+## Visual Overview (Real App Screenshots)
 
-### App Tabs (Home · OpenVPN · WireGuard · Traffic)
+### Multi-Engine Core & Coordinator
 <p align="center">
-  <img src="assets/screenshots/tabs-showcase.png" alt="OtaredVPN Tabs Showcase" width="100%" />
+  <img src="assets/screenshots/real-engines-showcase.png" alt="OtaredVPN Engine Management" width="100%" />
 </p>
 
-### Trade Mode (Zero-Leak Stability Monitoring)
+### Trade Mode Pro (Zero-Leak Protection)
 <p align="center">
-  <img src="assets/posters/trade-mode.png" alt="OtaredVPN Trade Mode" width="100%" />
+  <img src="assets/screenshots/real-trade-mode-showcase.png" alt="OtaredVPN Trade Mode Pro" width="100%" />
 </p>
 
-### Multi-Engine Architecture
+### Live Traffic, Speed Test & Network Settings
+<p align="center">
+  <img src="assets/screenshots/real-traffic-settings-showcase.png" alt="OtaredVPN Traffic and Settings" width="100%" />
+</p>
+
+### Support, Bilingual UI (EN / FA) & About
+<p align="center">
+  <img src="assets/screenshots/real-support-about-showcase.png" alt="OtaredVPN Support and Theme Settings" width="100%" />
+</p>
+
+### Multi-Engine Architecture Diagram
 <p align="center">
   <img src="assets/posters/engine-architecture.png" alt="OtaredVPN Engine Architecture" width="100%" />
 </p>
-
-*(Note: Visual showcase graphics above are illustrative brand concepts matching OtaredVPN's dark-mode design and active features.)*
 
 ---
 

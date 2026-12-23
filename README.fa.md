@@ -32,24 +32,32 @@
 
 ---
 
-## نمای تصویری برنامه
+## نمای تصویری برنامه (اسکرین‌شات‌های واقعی)
 
-### تب‌های برنامه (Home · OpenVPN · WireGuard · Traffic)
+### مدیریت هسته‌های VPN و Coordinator
 <p align="center">
-  <img src="assets/screenshots/tabs-showcase.png" alt="OtaredVPN Tabs Showcase" width="100%" />
+  <img src="assets/screenshots/real-engines-showcase.png" alt="OtaredVPN Engine Management" width="100%" />
 </p>
 
-### حالت ترید (Trade Mode — نظارت پایداری بدون نشت)
+### حالت ترید حرفه‌ای (Trade Mode Pro)
 <p align="center">
-  <img src="assets/posters/trade-mode.png" alt="OtaredVPN Trade Mode" width="100%" />
+  <img src="assets/screenshots/real-trade-mode-showcase.png" alt="OtaredVPN Trade Mode Pro" width="100%" />
 </p>
 
-### معماری چندموتوره
+### ترافیک زنده، تست سرعت و تنظیمات شبکه
+<p align="center">
+  <img src="assets/screenshots/real-traffic-settings-showcase.png" alt="OtaredVPN Traffic and Settings" width="100%" />
+</p>
+
+### پشتیبانی، رابط دوزبانه (فارسی / انگلیسی) و درباره برنامه
+<p align="center">
+  <img src="assets/screenshots/real-support-about-showcase.png" alt="OtaredVPN Support and Theme Settings" width="100%" />
+</p>
+
+### دیاگرام معماری چندموتوره
 <p align="center">
   <img src="assets/posters/engine-architecture.png" alt="OtaredVPN Engine Architecture" width="100%" />
 </p>
-
-*(توضیح: تصاویر بالا طرح‌های گرافیکی نمایشی هماهنگ با تم تاریک و قابلیت‌های واقعی OtaredVPN هستند.)*
 
 ---
 
