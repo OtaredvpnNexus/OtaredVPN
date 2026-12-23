@@ -108,9 +108,19 @@ object EngineController {
         connectedAt = 0
         _serviceStatus.value = ServiceStatus.STOPPED
         BoxCommandClient.shared().stop()
+        // Never mark coordinator or engine as ERROR when a coroutine/connect was
+        // intentionally cancelled by the user or engine arbitration.
+        if (io.otared.core.engine.EngineErrorCategory.isCancellationMessage(message)) {
+            io.otared.core.engine.EngineManager.activeEngineId.value?.let {
+                io.otared.core.engine.EngineManager.markIdle(it)
+            }
+            io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.DISCONNECTED)
+            return
+        }
+        val cat = io.otared.core.engine.EngineErrorCategory.classify(message)
         _lastFailAlert.value = alert to message
         io.otared.core.engine.EngineManager.activeEngineId.value?.let {
-            io.otared.core.engine.EngineManager.markConnectionFailed(it, message ?: alert.name)
+            io.otared.core.engine.EngineManager.markConnectionFailed(it, "[${cat.name}] ${message ?: alert.name}")
         }
         io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.ERROR)
     }

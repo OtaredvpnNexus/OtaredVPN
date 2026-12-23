@@ -253,6 +253,19 @@ object ConnectionCoordinator {
                 return
             }
 
+            // Preflight transport capability gate: reject genuinely unsupported transports
+            // (e.g. xhttp on sing-box 1.14) BEFORE starting the foreground service or libbox.
+            // Never silently rewrite an unsupported transport into ws/grpc/httpupgrade.
+            val unsupportedTransport = selectedProfile.serverConfig.stream.unsupportedTransport
+            if (!unsupportedTransport.isNullOrBlank()) {
+                val msg = "transport \"$unsupportedTransport\" is not supported by the sing-box 1.14 core — use ws, grpc or httpupgrade"
+                EngineLog.step(context, "engine: REFUSED [UNSUPPORTED_TRANSPORT] — $msg")
+                io.otared.core.engine.EngineManager.markConnectionFailed(requestedEngineId, "[UNSUPPORTED_TRANSPORT] $msg")
+                io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.ERROR)
+                EngineController.onServiceFailed(Alert.CREATE_SERVICE, msg)
+                return
+            }
+
             // Runtime TLS / plaintext validation — reads the exact persisted setting
             // (enabled by default on clean installs, immediately reflects manual disable).
             val tlsError = io.otared.core.engine.TlsSettingsValidator.validate(

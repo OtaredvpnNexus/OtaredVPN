@@ -284,13 +284,11 @@ private fun ConnectionHero(
 
         Spacer(Modifier.height(16.dp))
 
-        // hero button
+        // hero button (lightweight: zero continuous idle animation)
         Box(contentAlignment = Alignment.Center) {
             val idleRing = MaterialTheme.colorScheme.onSurfaceVariant
             val activeRing = MaterialTheme.colorScheme.secondary
-            if (!connected && !busy) {
-                BreathingBox { StaticRing(color = idleRing) }
-            } else if (connecting) {
+            if (connecting) {
                 ConnectingArcRing(color = activeRing)
             } else {
                 StaticRing(color = if (connected) activeRing else idleRing)
@@ -430,23 +428,9 @@ fun ConnectButton(connected: Boolean, connecting: Boolean, busy: Boolean, onClic
             level.animateTo(target, spec)
         }
     }
-    // Wave shimmer is decorative: only while a transition is in progress AND
-    // the animation preference is on. Otherwise the surface stays flat. The
-    // phase loop runs in a keyed LaunchedEffect (auto-cancelled when the
-    // button is no longer busy) and is read at DRAW time — no recomposition.
-    val liquidPhase = remember { Animatable(0f) }
-    LaunchedEffect(busy, animationsOn) {
-        if (busy && animationsOn) {
-            while (true) {
-                liquidPhase.snapTo(0f)
-                liquidPhase.animateTo((2.0 * Math.PI).toFloat(), tween(1900, easing = LinearEasing))
-            }
-        } else {
-            liquidPhase.snapTo(0f)
-        }
-    }
-    // Label color flips to ink once the gold level covers the text zone
-    // (level > 0.55) and back when it drains — driven by the same state.
+    // Lightweight flat liquid fill driven strictly by real state (zero infinite
+    // dual sine-wave Path loop redrawing at 120Hz — dramatically lighter GPU/CPU).
+    // Label color flips to ink once the gold level covers the text zone.
     val textColor by animateColorAsState(
         if (level.value > 0.55f) LiquidInk else iconTint, label = "heroText")
 
@@ -461,67 +445,31 @@ fun ConnectButton(connected: Boolean, connecting: Boolean, busy: Boolean, onClic
             .clickable(interactionSource = interaction, indication = null, enabled = true, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        // colors & reusable draw objects must be hoisted OUTSIDE the draw lambda (zero per-frame Path allocations at 120Hz)
+        // colors & reusable draw objects hoisted OUTSIDE draw lambda (zero per-frame allocations)
         val accentRing = MaterialTheme.colorScheme.secondary
         val idleRing = MaterialTheme.colorScheme.onSurfaceVariant
         val clipPathBuf = remember { Path() }
-        val bodyPathBuf = remember { Path() }
-        val hiPathBuf = remember { Path() }
-        val radialColors = remember { listOf(Color.White.copy(alpha = 0.06f), Color.Transparent) }
-        val goldGradColors = remember(gold) { listOf(gold.copy(alpha = 0.88f), gold) }
+        val goldGradColors = remember(gold) { listOf(gold.copy(alpha = 0.90f), gold) }
         Canvas(modifier = Modifier.size(size)) {
             val d = size.toPx() * scale
             val center = Offset(this.size.width / 2, this.size.height / 2)
             val r = d / 2
             val faceR = r * 0.92f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = radialColors,
-                    center = center.copy(y = center.y - r * 0.3f),
-                    radius = r,
-                ),
-                radius = r, center = center,
-            )
             drawCircle(color = face, radius = faceR, center = center)
-            // ---- gold liquid fill, clipped to the face circle ----
+            // ---- clean flat gold fill, clipped to the face circle ----
             if (level.value > 0.005f) {
                 clipPathBuf.reset()
                 clipPathBuf.addOval(Rect(center.x - faceR, center.y - faceR, center.x + faceR, center.y + faceR))
                 val top = center.y + faceR - level.value * 2f * faceR
-                val amp = if (animationsOn && busy) 2.6.dp.toPx() else 0f
                 clipPath(clipPathBuf) {
-                    // main body wave (reused Path — zero GC churn at 120Hz)
-                    bodyPathBuf.reset()
-                    val steps = 24
-                    val left = center.x - faceR
-                    bodyPathBuf.moveTo(left, top)
-                    for (i in 1..steps) {
-                        val x = left + (2f * faceR) * i / steps
-                        bodyPathBuf.lineTo(x, top + amp * sin(x / faceR * 3f + liquidPhase.value * 2f))
-                    }
-                    bodyPathBuf.lineTo(center.x + faceR, center.y + faceR)
-                    bodyPathBuf.lineTo(left, center.y + faceR)
-                    bodyPathBuf.close()
-                    drawPath(
-                        bodyPathBuf,
+                    drawRect(
                         brush = Brush.verticalGradient(
                             goldGradColors,
                             startY = top, endY = center.y + faceR,
                         ),
+                        topLeft = Offset(center.x - faceR, top),
+                        size = androidx.compose.ui.geometry.Size(2f * faceR, (center.y + faceR - top).coerceAtLeast(0f)),
                     )
-                    // subtle counter-phase highlight for the liquid feel
-                    if (amp > 0f) {
-                        hiPathBuf.reset()
-                        hiPathBuf.moveTo(left, top)
-                        for (i in 1..steps) {
-                            val x = left + (2f * faceR) * i / steps
-                            hiPathBuf.lineTo(x, top + amp * 1.3f * sin(x / faceR * 3f + liquidPhase.value * 2f + 1.5f))
-                        }
-                        hiPathBuf.lineTo(center.x + faceR, center.y + faceR)
-                        hiPathBuf.lineTo(left, center.y + faceR)
-                        hiPathBuf.close()
-                        drawPath(hiPathBuf, color = Color.White.copy(alpha = 0.14f))
-                    }
                 }
             }
             drawCircle(

@@ -448,7 +448,13 @@ class OtaredVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                     EngineLog.step(this, "start FAIL after cancel — teardown owned by stop path: ${e.message}")
                     return
                 }
-                EngineLog.step(this, "startOrReloadService FAIL: ${e.message}")
+                if (e is kotlinx.coroutines.CancellationException ||
+                io.otared.core.engine.EngineErrorCategory.isCancellationMessage(e.message)
+            ) {
+                EngineLog.step(this, "startOrReloadService cancelled (USER_CANCELLED)")
+                return
+            }
+            EngineLog.step(this, "startOrReloadService FAIL: ${e.message}")
                 stopAndAlert(Alert.CREATE_SERVICE, e.message)
                 return
             }
@@ -678,7 +684,14 @@ class OtaredVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                     )
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            EngineLog.step(this, "connect cancelled (USER_CANCELLED): ${e.message ?: "coroutine cancelled"}")
+            throw e
         } catch (e: Exception) {
+            if (io.otared.core.engine.EngineErrorCategory.isCancellationMessage(e.message)) {
+                EngineLog.step(this, "connect cancelled (USER_CANCELLED): ${e.message}")
+                return
+            }
             stopAndAlert(Alert.START_SERVICE, e.message)
         }
     }
@@ -710,6 +723,9 @@ class OtaredVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         val override = OverrideOptions().apply { autoRedirect = false }
         try {
             commandServer.startOrReloadService(configJson, override)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            EngineLog.step(this, "kill switch cancelled (USER_CANCELLED)")
+            throw e
         } catch (e: Exception) {
             EngineLog.step(this, "kill switch startOrReload FAIL: ${e.message}")
             stopAndAlert(Alert.CREATE_SERVICE, e.message)
