@@ -165,6 +165,25 @@ The existing repository contains a `LICENSE` file referencing **GPL-3.0**. **Own
 
 ---
 
-## Support
+## Free License Activation
 
-Use the in-app **Support** screen (12 redacted ready-made topics) or see [SUPPORT.md](SUPPORT.md).
+OtaredVPN is free to activate. Copy the license key below and paste it inside the app on first launch:
+
+```text
+OTA://X9K7M2Q8V6N4P3Z1A5C0D8F2B7L9W4R6
+```
+
+**How to activate:**
+1. Install and open **OtaredVPN**.
+2. On the license screen, tap **Copy** on the code block above (make sure there are no extra spaces).
+3. Paste the license key into the input field.
+4. Tap **Activate / Verify** — the app unlocks immediately (works offline).
+
+---
+
+## Official Telegram Channel & Support
+
+Join our Telegram channel for updates, consultation, setup help, and community news:
+
+- **Telegram Channel:** [https://t.me/otaredvpn](https://t.me/otaredvpn) (`@otaredvpn`)
+- Use the in-app **Support** screen (12 redacted ready-made topics) or see [SUPPORT.md](SUPPORT.md).
