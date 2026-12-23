@@ -1633,7 +1633,14 @@ object OpenVpnEngine {
 
     private fun appendCoreLog(file: File, dump: String) {
         val fresh = dump.lineSequence()
-            .filter { it.isNotBlank() && seenLogLines.add(it) }
+            .filter { line ->
+                if (line.isBlank() || !seenLogLines.add(line)) return@filter false
+                if (seenLogLines.size > 512) {
+                    val it = seenLogLines.iterator()
+                    if (it.hasNext()) { it.next(); it.remove() }
+                }
+                true
+            }
             .toList()
         if (fresh.isEmpty()) return
         val sanitized = fresh.filter { line ->

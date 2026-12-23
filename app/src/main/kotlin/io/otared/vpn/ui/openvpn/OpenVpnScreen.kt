@@ -1,5 +1,6 @@
 package io.otared.vpn.ui.openvpn
 
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -471,11 +472,14 @@ private fun OvpnConnectedStatsCard() {
 
 @Composable
 private fun OvpnDurationStat(connectedAt: Long) {
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     var nowTick by remember { mutableStateOf(io.otared.core.util.SessionClock.now()) }
-    LaunchedEffect(connectedAt) {
-        while (true) {
-            nowTick = io.otared.core.util.SessionClock.now()
-            delay(1000)
+    LaunchedEffect(connectedAt, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                nowTick = io.otared.core.util.SessionClock.now()
+                delay(1000)
+            }
         }
     }
     OvpnStat(

@@ -1795,8 +1795,15 @@ class OtaredVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             var lastBytes = -1L
             var flat = 0
             while (true) {   // delay() throws on cancel — the job exits
-                val interactive = runCatching { OtaredApplication.instance.powerManager.isInteractive }.getOrDefault(true)
-                kotlinx.coroutines.delay(if (interactive) 12_000 else 25_000)
+                val pm = runCatching { OtaredApplication.instance.powerManager }.getOrNull()
+                val interactive = runCatching { pm?.isInteractive ?: true }.getOrDefault(true)
+                val doze = runCatching { pm?.isDeviceIdleMode ?: false }.getOrDefault(false)
+                val intervalMs = when {
+                    doze -> 60_000L
+                    !interactive -> 45_000L
+                    else -> 15_000L
+                }
+                kotlinx.coroutines.delay(intervalMs)
                 if (status.value != ServiceStatus.STARTED) return@launch
                 if (sessionGeneration != gen) return@launch
                 val bytes = tunByteCounter() ?: continue

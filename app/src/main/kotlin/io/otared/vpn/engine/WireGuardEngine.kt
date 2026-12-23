@@ -620,16 +620,25 @@ object WireGuardEngine {
                 EngineLog.step(OtaredApplication.instance, "wg-core: per-UID traffic counters unsupported — volume stays 0")
                 return@launch
             }
+            var lastRx = -1L
+            var lastTx = -1L
             while (isActive && _state.value == WgState.CONNECTED) {
                 val rx = TrafficStats.getUidRxBytes(android.os.Process.myUid())
                 val tx = TrafficStats.getUidTxBytes(android.os.Process.myUid())
                 if (rx != TrafficStats.UNSUPPORTED.toLong() && tx != TrafficStats.UNSUPPORTED.toLong()) {
-                    _stats.value = _stats.value.copy(
-                        rxBytes = (rx - baseRx).coerceAtLeast(0),
-                        txBytes = (tx - baseTx).coerceAtLeast(0),
-                    )
+                    val deltaRx = (rx - baseRx).coerceAtLeast(0)
+                    val deltaTx = (tx - baseTx).coerceAtLeast(0)
+                    if (deltaRx != lastRx || deltaTx != lastTx) {
+                        lastRx = deltaRx
+                        lastTx = deltaTx
+                        _stats.value = _stats.value.copy(
+                            rxBytes = deltaRx,
+                            txBytes = deltaTx,
+                        )
+                    }
                 }
-                delay(1000)
+                val interactive = runCatching { OtaredApplication.instance.powerManager.isInteractive }.getOrDefault(true)
+                delay(if (interactive) 1_500L else 10_000L)
             }
         }
     }

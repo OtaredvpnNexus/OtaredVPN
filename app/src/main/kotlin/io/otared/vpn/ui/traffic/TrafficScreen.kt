@@ -1,5 +1,6 @@
 package io.otared.vpn.ui.traffic
 
+import androidx.lifecycle.repeatOnLifecycle
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -145,24 +146,27 @@ fun TrafficScreen() {
         if (probedFor != probeKey && !measuring) probeExitIp()
     }
 
-    // live per-second speed sampler ONLY while actively connected (zero idle wakeups)
-    LaunchedEffect(active?.engine, active?.configName, active?.connected) {
+    // live per-second speed sampler ONLY while actively connected AND screen visible (zero idle wakeups)
+    val samplerLifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    LaunchedEffect(active?.engine, active?.configName, active?.connected, samplerLifecycleOwner) {
         speedSamples.clear()
         if (active?.connected != true) return@LaunchedEffect
-        lastRx = EngineRef.currentRx(); lastTx = EngineRef.currentTx(); lastTick = SessionClock.now()
-        while (true) {
-            delay(1000)
-            val rx = EngineRef.currentRx()
-            val tx = EngineRef.currentTx()
-            val now = SessionClock.now()
-            val dt = (now - lastTick).coerceAtLeast(1)
-            if (lastTick > 0) {
-                val dl = (rx - lastRx).coerceAtLeast(0) * 1000.0 / dt
-                val ul = (tx - lastTx).coerceAtLeast(0) * 1000.0 / dt
-                if (speedSamples.size >= 60) speedSamples.removeAt(0)
-                speedSamples.add(dl to ul)
+        samplerLifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            lastRx = EngineRef.currentRx(); lastTx = EngineRef.currentTx(); lastTick = SessionClock.now()
+            while (true) {
+                delay(1000)
+                val rx = EngineRef.currentRx()
+                val tx = EngineRef.currentTx()
+                val now = SessionClock.now()
+                val dt = (now - lastTick).coerceAtLeast(1)
+                if (lastTick > 0) {
+                    val dl = (rx - lastRx).coerceAtLeast(0) * 1000.0 / dt
+                    val ul = (tx - lastTx).coerceAtLeast(0) * 1000.0 / dt
+                    if (speedSamples.size >= 60) speedSamples.removeAt(0)
+                    speedSamples.add(dl to ul)
+                }
+                lastRx = rx; lastTx = tx; lastTick = now
             }
-            lastRx = rx; lastTx = tx; lastTick = now
         }
     }
 
