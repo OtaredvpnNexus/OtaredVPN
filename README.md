@@ -1,6 +1,6 @@
 # ☉ OtaredVPN — v2.2.3
 
-**فارسی (Persian)** | [English](README.en.md)
+**English** | [فارسی (Persian)](README.fa.md)
 
 <p align="center">
   <a href="assets/banners/otaredvpn-v2.2.3-8k-showcase.jpg">
@@ -9,139 +9,134 @@
 </p>
 
 <h3 align="center">
-  چهار هسته قدرتمند، یک مغز هوشمند، صفر نشت — اینترنت آزاد با سرعت ۱۲۰ فریم بر ثانیه
+  Four Proven Engines · Offline AI Connection Doctor · Zero-Leak Trade Mode · 120 FPS Fluid UI
 </h3>
 
 <p align="center">
   <a href="https://github.com/OtaredvpnNexus/OtaredVPN/releases/tag/v2.2.3">
-    <b>دانلود رسمی OtaredVPN v2.2.3 (ویندوز · اندروید · مک · لینوکس)</b>
+    <b>Download OtaredVPN v2.2.3</b>
   </a>
   &nbsp;·&nbsp;
-  <a href="assets/banners/otaredvpn-v2.2.3-8k-showcase.jpg">بنر اصلی با کیفیت 8K UHD (7680×4320)</a>
+  <a href="assets/banners/otaredvpn-v2.2.3-8k-showcase.jpg">8K UHD Showcase (7680×4320)</a>
   &nbsp;·&nbsp;
-  <a href="https://t.me/otaredvpn">کانال رسمی تلگرام</a>
+  <a href="https://t.me/otaredvpn">Official Telegram</a>
 </p>
 
 ---
 
-## لایسنس رایگان فعال‌سازی (Free Offline License)
+## Free Offline License Key
 
-برای فعال‌سازی کامل اپلیکیشن **OtaredVPN** (موبایل و دسکتاپ) به‌صورت کاملاً رایگان و آفلاین، کد زیر را کپی کرده و در صفحه فعال‌سازی برنامه وارد کنید:
+Click the **Copy** icon on the right side of the box below, then paste it into **OtaredVPN** (Mobile or Desktop) to unlock the app 100% free and offline:
 
 ```text
 OTA://X9K7M2Q8V6N4P3Z1A5C0D8F2B7L9W4R6
 ```
 
-> **نکته:** این لایسنس به‌صورت کاملاً آفلاین و با رمزنگاری امن (`SHA-256` + حافظه رمزنگاری‌شده `AndroidKeyStore` / `Windows DPAPI`) بررسی می‌شود و هیچ اطلاعاتی از دستگاه شما به هیچ سروری ارسال نمی‌کند.
+> Verified completely offline (`SHA-256` constant-time validation stored in `AndroidKeyStore` / `Windows DPAPI`). Zero telemetry, zero tracking, zero ads.
 
 ---
 
-## دانلود نسخه رسمی `v2.2.3`
+## Official Downloads (`v2.2.3`)
 
-| پلتفرم | فایل نصب رسمی | پیش‌نیاز و معماری |
+| Platform | Official Package | Requirements |
 |---|---|---|
-| **Windows** | [`OtaredVPN-v2.2.3-Windows-x64-Setup.exe`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Windows-x64-Setup.exe) | Windows 10 / 11 (64-bit · نصاب رسمی) |
-| **Android** | [`OtaredVPN-v2.2.3-Android-arm64.apk`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Android-arm64.apk) | Android 7.0+ (`arm64-v8a` · امضاشده رسمی) |
+| **Windows** | [`OtaredVPN-v2.2.3-Windows-x64-Setup.exe`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Windows-x64-Setup.exe) | Windows 10 / 11 (x64 Installer) |
+| **Android** | [`OtaredVPN-v2.2.3-Android-arm64.apk`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Android-arm64.apk) | Android 7.0+ (`arm64-v8a` · Signed) |
 | **macOS (Apple Silicon)** | [`OtaredVPN-v2.2.3-macOS-AppleSilicon.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-macOS-AppleSilicon.zip) | macOS 13+ (M1 / M2 / M3 / M4) |
 | **macOS (Intel)** | [`OtaredVPN-v2.2.3-macOS-Intel.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-macOS-Intel.zip) | macOS 13+ (x86_64) |
 | **Linux** | [`OtaredVPN-v2.2.3-Linux-x64.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Linux-x64.zip) | Ubuntu / Debian / Fedora (x64) |
-| **تأیید اصالت فایل‌ها** | [`SHA256SUMS.txt`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/SHA256SUMS.txt) | هش SHA-256 تمام فایل‌های رسمی |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/SHA256SUMS.txt) | SHA-256 verification for all files |
 
 ---
 
-## معماری چهارموتوره هوشمند (`Multi-Engine Architecture`)
+## Multi-Engine Architecture (`v2.2.3`)
 
 <p align="center">
   <img src="assets/posters/concept-multi-engine-architecture.png" alt="OtaredVPN v2.2.3 Multi-Engine Architecture" width="100%" />
 </p>
 
-**OtaredVPN** برخلاف کلاینت‌های تک‌هسته‌ای که روی پروتکل‌های جدید یا شبکه‌های فیلترشده گیر می‌کنند، **چهار هسته مستقل و به‌روز** را زیر یک هماهنگ‌کننده واحد (`ConnectionCoordinator`) مدیریت می‌کند؛ در حالت **Auto** بهترین هسته را به‌صورت خودکار انتخاب می‌کند و در حالت **Expert** کنترل کامل را به شما می‌دهد:
+Unlike single-core clients that break on modern transports or heavily filtered networks, **OtaredVPN** orchestrates **four isolated, up-to-date engines** under one unified `ConnectionCoordinator`. In **Auto** mode it automatically picks the best engine for your protocol; in **Expert** mode you have full manual control:
 
-| هسته (Core) | نسخه دقیق در `v2.2.3` | پروتکل‌ها و کاربرد دقیق |
+| Engine | Exact Version in `v2.2.3` | Protocols & Role |
 |---|---|---|
-| **`sing-box`** | **`1.14.11`** (ویندوز/دسکتاپ) · **`1.14.x`** (`libbox` اندروید) | هسته اصلی پرسرعت برای **VLESS REALITY**، **VMess**، **Trojan**، **Shadowsocks 2022**، **Hysteria2**، **TUIC**، **AnyTLS**، **SOCKS5** و **HTTP** با مسیریابی مستقیم سایت‌های ایرانی (`.ir`) |
-| **`Xray-core`** | **`26.12.22`** (`xray.exe` و `libxray.so`) | پشتیبانی نیتیو از **VLESS XHTTP / SplitHTTP** (با حفظ `extra` و `x_padding_bytes`)، **REALITY**، **Vision** و DNS امن `DoH` عبوری از تونل بدون نشت محلی |
-| **`WireGuard`** | **`wireguard-go`** (`sing-box` Endpoint اختصاصی) | تب اختصاصی وایرگارد برای فایل‌های `.conf` و لینک‌های `wg://` با **PersistentKeepalive** خودکار، اتصال زیر ۱ ثانیه و کنترل مستقیم قطع/وصل و ترافیک زنده |
-| **`OpenVPN`** | **`2.7.10`** (ویندوز با درایور `WinTun`) · **OpenVPN3** (پروسه مجزای `:openvpn` در اندروید) | تب اختصاصی `.ovpn` (UDP/TCP، `tls-crypt`، `tls-auth`) با محافظت امنیتی سخت‌گیرانه (`--script-security 0` و مسدودسازی کامل دستورهای مخرب) |
+| **`sing-box`** | **`1.14.11`** (Desktop) · **`1.14.x`** (`libbox` Android) | Primary high-speed core for **VLESS REALITY**, **VMess**, **Trojan**, **Shadowsocks 2022**, **Hysteria2**, **TUIC**, **AnyTLS**, **SOCKS5**, **HTTP**, and direct local routing (`.ir`). |
+| **`Xray-core`** | **`26.12.22`** (`xray.exe` & `libxray.so`) | Native **VLESS XHTTP / SplitHTTP** (preserving `extra` & `x_padding_bytes`), **REALITY**, **Vision**, and Zero-Leak DoH routed through the proxy tunnel. |
+| **`WireGuard`** | **`wireguard-go`** (Dedicated `sing-box` Endpoint) | Dedicated WireGuard tab for `.conf` and `wg://` links with automatic `PersistentKeepalive`, instant connect, and live upload/download telemetry. |
+| **`OpenVPN`** | **`2.7.10`** (`WinTun` on Windows) · **OpenVPN3** (Isolated `:openvpn` on Android) | Dedicated `.ovpn` engine (UDP/TCP, `tls-crypt`, `tls-auth`) hardened with `--script-security 0` and strict directive blocking. |
 
 ---
 
-## کلاینت واقعی (`Bring Your Own Config`) + دکتر اتصال هوشمند و ترید مود پرو
+## Bring-Your-Own-Config + Offline AI Connection Doctor
 
 <p align="center">
-  <img src="assets/posters/concept-byoc-doctor-ai.png" alt="OtaredVPN Bring Your Own Config + AI Connection Doctor + Trade Mode Pro" width="100%" />
+  <img src="assets/posters/concept-byoc-doctor-ai.png" alt="OtaredVPN Bring-Your-Own-Config, AI Connection Doctor & Trade Mode Pro" width="100%" />
 </p>
 
-**OtaredVPN هیچ سروری نمی‌فروشد و هیچ ترافیکی را از سرور واسطه عبور نمی‌دهد.** شما مالک ۱۰۰٪ کانفیگ خود هستید؛ هر لینک یا سابسکریپشنی (`vless://`، `vmess://`، `trojan://`، `ss://`، `hy2://`، `tuic://`، `anytls://`، فایل `.conf` وایرگارد، فایل `.ovpn`، JSON، Clash YAML یا QR Code) را وارد کنید تا OtaredVPN با حداکثر پایداری آن را اجرا کند.
+**OtaredVPN sells no servers and routes nothing through middlemen.** Import your own links, files, QR codes, or subscriptions (`vless://`, `vmess://`, `trojan://`, `ss://`, `hy2://`, `tuic://`, `anytls://`, WireGuard `.conf`, OpenVPN `.ovpn`, JSON, Clash YAML) and stay 100% in control.
+
+### Offline AI Connection Doctor — One Tap to Diagnose, Repair & Connect
+> **"You shouldn't have to understand DNS, TLS handshakes, or core flags just to get online. Tap Connection Doctor and let OtaredVPN fix it for you."**
+
+- **6-Layer Deep Offline Inspection (Zero Cloud Dependency):** Automatically tests **DNS resolution**, **TCP port reachability**, **TLS / REALITY handshake**, **device clock skew**, **subscription expiry / remaining quota**, **external VPN conflicts**, and **protocol-to-core compatibility** — completely offline on your device without leaking a single byte.
+- **Plain-Language Diagnosis (English & Persian):** Translates cryptic network errors (`TCP RST`, `i/o timeout`, `AUTH_FAILED`, `WireGuard not ready`, `plaintext VLESS`) into clear, human-readable explanations.
+- **One-Tap Auto-Repair & Smart Connect:** Recommends and applies the exact fix with one click — switching cores automatically (`Auto` / `sing-box` / `Xray-core`), adjusting fallback settings, testing healthy server nodes, and connecting you cleanly.
+- **Config Risk Inspector:** Automatically warns on `allowInsecure`, unencrypted plaintext configs, or suspicious DNS/routing rules before you connect.
+
+### Trade Mode Pro — Zero-Leak Protection for Traders
+- **Exit IP Lock & Instant Drift Guard:** Locks your verified exit IP and immediately detects any unexpected IP change (`IP Drift`).
+- **Sanctioned Country Guard:** Alerts and blocks connection if an exit node resolves to a restricted region before you open Binance, Bybit, OKX, BingX, CoinEx, or prop firms.
+- **In-Tunnel Exchange Latency Monitor:** Probes broker endpoints directly through the active VPN tunnel so ISP filtering never triggers false failovers.
+- **Persistent Kill Switch:** Locks traffic on a local blackhole (`127.0.0.1:9`) on unexpected drop or IP drift and stays locked even through teardown until you explicitly disarm it.
+
+### Pro Traffic Suite, App Auto-Run & 120 FPS Fluid UI
+- **10-Source Global IP Health & Leak Scanner:** Verifies IPv4/IPv6, country, IP health score, risk score, and leak percentage (`0%` leak & `IPv6Leak = False` verified).
+- **Real Speed Benchmark & Service Readiness:** Live Cloudflare Download/Upload/Ping/Jitter benchmark plus real accessibility tests for **AI Services** (Gemini, ChatGPT, Claude, Perplexity, Grok), **Exchanges**, and **Social Media**.
+- **App Auto-Run:** Automatically connects VPN when you launch selected apps (all apps are **OFF by default** on first install for zero idle CPU/battery impact).
+- **120 FPS Fluid Experience:** Unlocked **120 FPS** animations across Windows WPF and adaptive **90Hz / 120Hz / 144Hz** support on Android, with `~34 MB` core RAM and `0.00%` idle CPU.
 
 ---
 
-### ۱. دکتر اتصال هوشمند آفلاین (`AI Connection Doctor`) — فقط بزن تا خودش وصلت کند!
-> **«دیگه لازم نیست بدونی DNS چیه یا چرا کانفیگ وصل نمیشه؛ فقط روی Connection Doctor بزن!»**
+## Real App Screenshots (Desktop & Android)
 
-- وقتی کانفیگی وصل نمی‌شود، **دکتر اتصال هوشمند محلی** بدون نیاز به اینترنت ابری و بدون ارسال هیچ داده‌ای به بیرون، ۶ لایه شبکه را به‌صورت دقیق آزمایش می‌کند: **DNS، پورت TCP، هندشیک TLS/REALITY، ساعت سیستم، انقضای سابسکریپشن، تداخل با VPN دیگر و سازگاری هسته**.
-- علت دقیق قطعی را به **زبان ساده فارسی** توضیح می‌دهد و با **یک کلیک** (تغییر خودکار هسته به `Auto / Xray / sing-box`، اصلاح پورت یا انتخاب سالم‌ترین سرور) اتصال را برقرار می‌کند.
-
-### ۲. ترید مود پرو (`Trade Mode Pro`) — سپر امنیتی تریدرهای ایران
-> **«حساب بایننس، بای‌بیت و پراپ‌فرم شما ارزش یک لحظه نشت IP را ندارد.»**
-
-- **قفل IP خروجی (`Exit IP Lock`):** IP سالم تأییدشده شما را قفل می‌کند؛ کوچک‌ترین تغییر ناگهانی (`IP Drift`) را لحظه‌ای تشخیص می‌دهد.
-- **نگهبان کشورهای تحریمی (`Sanctioned Country Guard`):** اگر IP خروجی متعلق به کشور تحریم‌شده در صرافی‌ها/پراپ‌فرم‌ها باشد، پیش از باز کردن صرافی هشدار قرمز می‌دهد و اجازه نشت نمی‌دهد.
-- **پایش زنده تأخیر صرافی از داخل تونل:** پینگ واقعی `Binance`، `Bybit`، `OKX`، `BingX`، `CoinEx` و `FTMO` را از داخل خود تونل VPN می‌سنجد تا فیلترینگ ISP هرگز باعث قطعی یا Failover کاذب نشود.
-- **Kill Switch واقعی و پایدار:** در صورت افت ناگهانی تونل یا تغییر IP، ترافیک را روی blackhole قفل می‌کند تا IP واقعی شما حتی برای یک میلی‌ثانیه هم لو نرود.
-
-### ۳. ترافیک حرفه‌ای و بنچ‌مارک واقعی (`Pro Traffic & Benchmark Suite`)
-- **تست سلامت و نشت IP از ۱۰ منبع جهانی:** بررسی همزمان IPv4 و IPv6، کشور واقعی، درصد سلامت IP، درصد ریسک و درصد نشت (در تست واقعی `v2.2.3`: **`0%` نشت و `IPv6Leak = False`**).
-- **بنچ‌مارک واقعی سرعت:** اندازه‌گیری واقعی سرعت دانلود، آپلود، پینگ و جیتر از سرورهای Cloudflare.
-- **تست واقعی دسترسی سرویس‌ها:** آزمایش یک‌کلیکی دسترسی به **سرویس‌های هوش مصنوعی** (Gemini، ChatGPT، Claude، Perplexity، Grok)، **صرافی‌ها** و **شبکه‌های اجتماعی** (Telegram، YouTube، Instagram، X، TikTok).
-
-### ۴. اپ‌ران (`App Auto-Run`) — اتصال خودکار فقط وقتی نیاز دارید
-- در تب **اپ‌ران** می‌توانید انتخاب کنید هر زمان مثلاً **تلگرام، اینستاگرام، بایننس، متاتریدر یا کروم** را باز کردید، OtaredVPN به‌صورت خودکار متصل شود.
-- در نصب اولیه **همه برنامه‌ها خاموش هستند** (صفر مصرف اضافی CPU و باتری) و کنترل کامل در دست شماست.
-
-### ۵. تجربه کاربری لوکس و روان **۱۲۰ فریم بر ثانیه (120 FPS)**
-- قفل‌گشایی کامل نرخ **120 FPS** در تمام انیمیشن‌های دسکتاپ ویندوز و پشتیبانی از نمایشگرهای **90Hz / 120Hz / 144Hz** در اندروید (با مصرف `~34 MB` رم و `0.00%` CPU در حالت متصل و پایدار!).
-- دو حالت **ساده (`Simple`)** و **حرفه‌ای (`Expert`)**، دو تم **روشن عاجی-طلایی** و **تاریک Obsidian + Champagne Gold**، فونت فارسی **ایران‌سنس پرو (IRANSansX)**، راست‌به‌چپ کامل (`RTL`) و افکت‌های صوتی قابل خاموش‌کردن.
-
----
-
-## تصاویر واقعی محیط برنامه (اندروید و دسکتاپ)
-
-### مدیریت موتورهای مستقل (`sing-box` · `Xray` · `WireGuard` · `OpenVPN`)
+### Windows Desktop (`Simple` & `Expert` Modes · Warm Ivory & Obsidian Dark)
 <p align="center">
-  <img src="assets/screenshots/real-engines-showcase.png" alt="OtaredVPN Multi-Engine Management" width="100%" />
+  <img src="assets/screenshots/real-windows-desktop.png" alt="OtaredVPN Real Windows Desktop Interface" width="100%" />
 </p>
 
-### ترید مود پرو (محافظت صفر-نشت برای ترید و صرافی‌ها)
+### Android — Isolated Multi-Engine Management (`sing-box` · `Xray` · `WireGuard` · `OpenVPN`)
 <p align="center">
-  <img src="assets/screenshots/real-trade-mode-showcase.png" alt="OtaredVPN Trade Mode Pro" width="100%" />
+  <img src="assets/screenshots/real-engines-showcase.png" alt="OtaredVPN Android Multi-Engine Management" width="100%" />
 </p>
 
-### مانیتور ترافیک، بنچ‌مارک و تنظیمات
+### Android — Trade Mode Pro (Zero-Leak Protection)
 <p align="center">
-  <img src="assets/screenshots/real-traffic-settings-showcase.png" alt="OtaredVPN Traffic and Settings" width="100%" />
+  <img src="assets/screenshots/real-trade-mode-showcase.png" alt="OtaredVPN Android Trade Mode Pro" width="100%" />
 </p>
 
-### پشتیبانی دوزبانه، سانسور خودکار لاگ و شخصی‌سازی تم
+### Android — Live Traffic, Speed Test & Network Settings
 <p align="center">
-  <img src="assets/screenshots/real-support-about-showcase.png" alt="OtaredVPN Support and Theme" width="100%" />
+  <img src="assets/screenshots/real-traffic-settings-showcase.png" alt="OtaredVPN Android Traffic and Settings" width="100%" />
+</p>
+
+### Android — Bilingual Support (EN / FA), Redacted Logs & Themes
+<p align="center">
+  <img src="assets/screenshots/real-support-about-showcase.png" alt="OtaredVPN Android Support and Theme Settings" width="100%" />
 </p>
 
 ---
 
-## تغییرات و باگ‌های رفع‌شده در نسخه `v2.2.3`
+## What's New & Fixed in `v2.2.3`
 
-- **رفع باگ امنیتی بحرانی (`P0`) در OpenVPN ویندوز:** مسدودسازی ۲۰ دستور اجرای اسکریپت/پلاگین در `.ovpn` و الزام `--script-security 0`.
-- **رفع باگ Kill Switch در Trade Mode:** قفل blackhole (`127.0.0.1:9`) پس از قطع اضطراری ناشی از `IP Drift` یا کشور تحریمی دیگر توسط ریست پروکسی خنثی نمی‌شود.
-- **رفع نشت DNS در هسته Xray (`26.12.22`):** انتقال DoH از `https+local://` به `https://` عبوری از داخل تونل پروکسی (و محدود کردن `localhost` فقط به دامنه‌های `.ir`).
-- **رفع پروب صرافی در Pre-Trade Audit:** عبور کامل تست تأخیر بروکر از داخل پروکسی فعال VPN.
-- **حذف آسیب‌پذیری وابستگی (`High CVE`):** ارتقای `YamlDotNet` به `18.1.2` (`0` آسیب‌پذیری شناخته‌شده).
-- **سانسور خودکار IP عمومی سرور در لاگ‌ها (`SupportRedactor`)** و کلید رمزنگاری تصادفی `0600` در لینوکس/مک.
-- **پشتیبانی کامل از `extra` و `x_padding_bytes` در VLESS XHTTP** و رفع Race Condition در `AppAutoRunMonitor`.
-- **ارتقای انیمیشن دسکتاپ ویندوز به 120 FPS** برای حرکت کاملاً روان و بدون لگ.
+- **P0 Security Fix (Windows OpenVPN):** Blocked 20 dangerous script/plugin `.ovpn` directives and enforced `--script-security 0`.
+- **Trade Mode Kill Switch Fix:** Kill Switch blackhole (`127.0.0.1:9`) is now preserved after `DisconnectAsync()` teardown.
+- **Xray Zero-Leak DNS Fix:** Routed remote DoH (`https://1.1.1.1/dns-query`) through the proxy outbound instead of local ISP bypass.
+- **Pre-Trade Audit Proxy Routing:** Exchange latency checks in Pre-Trade Audit now route strictly through the active VPN proxy.
+- **Zero Known Dependency CVEs:** Upgraded `YamlDotNet` to `18.1.2` (`0` vulnerable packages).
+- **Privacy & Vault Hardening:** Added public server IPv4 masking to `SupportRedactor` and random `0600` master keys on Linux/macOS.
+- **XHTTP Compatibility & 120 FPS:** Preserved VLESS XHTTP `extra` & `x_padding_bytes`, fixed `AppAutoRunMonitor` concurrency, and unlocked **120 FPS** animations on Windows Desktop.
 
 ---
 
-## پشتیبانی و اطلاعیه‌ها
-- **کانال رسمی تلگرام:** [@otaredvpn](https://t.me/otaredvpn) · **پشتیبانی:** [@Otaredwp](https://t.me/Otaredwp)
-- **اطلاعیه‌های مجوز هسته‌های متن‌باز همراه (`sing-box`، `Xray-core`، `OpenVPN`، `Wintun`):** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+## Support & Third-Party Licenses
+- **Telegram Channel:** [@otaredvpn](https://t.me/otaredvpn) · **Support:** [@Otaredwp](https://t.me/Otaredwp)
+- **Third-Party Engine License Notices (`sing-box`, `Xray-core`, `OpenVPN`, `Wintun`):** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
