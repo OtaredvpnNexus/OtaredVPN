@@ -1,0 +1,12 @@
+workflows:
+  ios-macos-smoke:
+    name: OtaredVPN Apple iOS & macOS Verification
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    scripts:
+      - name: Verify Xcode & Swift NetworkExtension
+        script: |
+          xcodebuild -version
+          swiftc -parse apple/OtaredPacketTunnelProvider.swift
+    artifacts:
+      - build/ios/iphonesimulator/*.app

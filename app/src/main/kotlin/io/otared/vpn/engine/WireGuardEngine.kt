@@ -638,7 +638,7 @@ object WireGuardEngine {
                     }
                 }
                 val interactive = runCatching { OtaredApplication.instance.powerManager.isInteractive }.getOrDefault(true)
-                delay(if (interactive) 1_500L else 10_000L)
+                delay(if (interactive) 2_500L else 20_000L)
             }
         }
     }

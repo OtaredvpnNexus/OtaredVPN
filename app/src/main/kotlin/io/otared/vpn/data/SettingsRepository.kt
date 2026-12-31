@@ -52,6 +52,9 @@ object SettingsRepository {
     /** Persisted favorite server profile IDs for ServersScreen. */
     var favoriteProfileIds: Set<String> by androidx.compose.runtime.mutableStateOf(emptySet())
         private set
+    /** Persisted App Auto-Run (اپ‌ران) package names — empty by default (ALL apps OFF on first install). */
+    var appAutoRunPackages: Set<String> by androidx.compose.runtime.mutableStateOf(emptySet())
+        private set
 
     /** True when Android OS "Remove animations" / Animator Duration Scale = 0 is active. */
     fun isSystemReduceMotionEnabled(context: Context): Boolean = runCatching {
@@ -161,6 +164,8 @@ object SettingsRepository {
         connectTimeoutSec = (prefs[intPreferencesKey("connectTimeoutSec")] ?: 5).coerceIn(3, 15)
         favoriteProfileIds = (prefs[stringPreferencesKey("favoriteProfileIds")] ?: "")
             .split("\n").map { it.trim() }.filter { it.isNotBlank() }.toSet()
+        appAutoRunPackages = (prefs[stringPreferencesKey("appAutoRunPackages")] ?: "")
+            .split("\n").map { it.trim() }.filter { it.isNotBlank() }.toSet()
         connectMode = runCatching {
             ConnectMode.valueOf(prefs[stringPreferencesKey("connectMode")] ?: "MANUAL")
         }.getOrDefault(ConnectMode.MANUAL)
@@ -210,6 +215,11 @@ object SettingsRepository {
         context.dataStore.edit { it[booleanPreferencesKey("allowPlaintextVlessTrojan")] = enabled }
     }
 
+    suspend fun setBlockQuic(context: Context, enabled: Boolean) {
+        blockQuic = enabled
+        context.dataStore.edit { it[booleanPreferencesKey("blockQuic")] = enabled }
+    }
+
     suspend fun setEngineEnabled(context: Context, id: io.otared.core.engine.EngineId, enabled: Boolean) {
         if (!io.otared.core.engine.EngineManager.setEnabled(id, enabled)) return
         context.dataStore.edit { it[booleanPreferencesKey("engineEnabled_${id.name}")] = enabled }
@@ -220,6 +230,19 @@ object SettingsRepository {
         val next = if (profileId in favoriteProfileIds) favoriteProfileIds - profileId else favoriteProfileIds + profileId
         favoriteProfileIds = next
         context.dataStore.edit { it[stringPreferencesKey("favoriteProfileIds")] = next.joinToString("\n") }
+    }
+
+    suspend fun toggleAppAutoRunPackage(context: Context, packageName: String, enabled: Boolean) {
+        val next = if (enabled) appAutoRunPackages + packageName else appAutoRunPackages - packageName
+        appAutoRunPackages = next
+        context.dataStore.edit { it[stringPreferencesKey("appAutoRunPackages")] = next.joinToString("\n") }
+        io.otared.vpn.engine.AppAutoRunManager.sync(context)
+    }
+
+    suspend fun clearAppAutoRunPackages(context: Context) {
+        appAutoRunPackages = emptySet()
+        context.dataStore.edit { it.remove(stringPreferencesKey("appAutoRunPackages")) }
+        io.otared.vpn.engine.AppAutoRunManager.sync(context)
     }
 
     suspend fun setCoreEngine(context: Context, engineId: String) {

@@ -91,6 +91,7 @@ fun SettingsScreen(
     var connectTimeoutSec by remember { mutableStateOf(SettingsRepository.connectTimeoutSec) }
     var subAutoUpdate by remember { mutableStateOf(SettingsRepository.subAutoUpdate) }
     var showAppPicker by remember { mutableStateOf(false) }
+    var showAppAutoRunDialog by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
 
@@ -194,6 +195,110 @@ fun SettingsScreen(
                 }
                 Text("›", style = OtaredTypography.title, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+
+        // App Auto-Run (اپ‌ران خودکار — ALL filtered apps OFF by default on fresh install)
+        val isPersianUi = remember { java.util.Locale.getDefault().language.equals("fa", ignoreCase = true) }
+        val autoRunActiveCount = SettingsRepository.appAutoRunPackages.size
+        SectionCard(title = if (isPersianUi) "اپ‌ران خودکار (اتصال با باز شدن اپ‌ها)" else "App Auto-Run (Auto-Connect on Launch)") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showAppAutoRunDialog = true }
+                    .padding(vertical = 4.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (isPersianUi) "انتخاب برنامه‌های فیلترشده (اینستاگرام، تلگرام، صرافی‌ها...)" else "Filtered Apps Auto-Trigger (Instagram, Telegram, Exchanges...)",
+                        style = OtaredTypography.body,
+                    )
+                    Text(
+                        if (isPersianUi) {
+                            if (autoRunActiveCount == 0) "همه برنامه‌ها خاموش هستند (پیش‌فرض نصب)" else "$autoRunActiveCount برنامه فعال — با باز شدن هرکدام VPN خودکار وصل می‌شود"
+                        } else {
+                            if (autoRunActiveCount == 0) "All apps OFF (default)" else "$autoRunActiveCount app(s) armed for auto-connect"
+                        },
+                        style = OtaredTypography.label,
+                        color = if (autoRunActiveCount > 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text("›", style = OtaredTypography.title, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        if (showAppAutoRunDialog) {
+            val hasUsagePerm = io.otared.vpn.engine.AppAutoRunManager.hasUsageAccess(context)
+            val enabledPkgs = SettingsRepository.appAutoRunPackages
+            AlertDialog(
+                onDismissRequest = { showAppAutoRunDialog = false },
+                title = {
+                    Text(
+                        if (isPersianUi) "اپ‌ران خودکار (برنامه‌های فیلترشده)" else "App Auto-Run (Filtered Apps)",
+                        style = OtaredTypography.title,
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (!hasUsagePerm) {
+                            OutlinedButton(
+                                onClick = { io.otared.vpn.engine.AppAutoRunManager.openUsageAccessSettings(context) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    if (isPersianUi) "اعطای دسترسی Usage Access (ضروری برای تشخیص باز شدن اپ)" else "Grant Usage Access Permission (Required)",
+                                    style = OtaredTypography.label,
+                                )
+                            }
+                        }
+                        LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+                            items(io.otared.vpn.engine.AppAutoRunManager.catalog, key = { it.packageName }) { app ->
+                                val isOn = app.packageName in enabledPkgs
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp),
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            if (isPersianUi) app.nameFa else app.nameEn,
+                                            style = OtaredTypography.body,
+                                        )
+                                        Text(
+                                            "${app.categoryFa} · ${app.nameEn}",
+                                            style = OtaredTypography.label,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Switch(
+                                        checked = isOn,
+                                        onCheckedChange = { checked ->
+                                            scope.launch {
+                                                SettingsRepository.toggleAppAutoRunPackage(context, app.packageName, checked)
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showAppAutoRunDialog = false }) {
+                        Text(stringResource(R.string.done))
+                    }
+                },
+                dismissButton = {
+                    if (enabledPkgs.isNotEmpty()) {
+                        TextButton(onClick = {
+                            scope.launch { SettingsRepository.clearAppAutoRunPackages(context) }
+                        }) {
+                            Text(if (isPersianUi) "خاموش کردن همه" else "Turn All OFF")
+                        }
+                    }
+                },
+            )
         }
 
         SectionCard(title = stringResource(R.string.tm_title)) {

@@ -115,9 +115,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Resume live command stream only while UI is visible and a tunnel is running (zero background JNI wakeups)
+        if (io.otared.vpn.engine.EngineController.serviceStatus.value == io.otared.vpn.engine.ServiceStatus.STARTED ||
+            io.otared.vpn.engine.EngineController.serviceStatus.value == io.otared.vpn.engine.ServiceStatus.STARTING
+        ) {
+            runCatching { io.otared.vpn.engine.BoxCommandClient.shared().start() }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Battery & thermal fix: stop JNI status/log polling while app is in background or screen is off
+        runCatching { io.otared.vpn.engine.BoxCommandClient.shared().stop() }
+    }
+
     override fun onResume() {
         super.onResume()
         DisplayRefreshRateHelper.applyTo(this)
+        io.otared.vpn.engine.AppAutoRunManager.sync(this)
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>OtaredVpn.App</RootNamespace>
+    <AssemblyName>OtaredVPN</AssemblyName>
+    <ApplicationIcon>Assets\otared.ico</ApplicationIcon>
+    <Version>2.2.0</Version>
+    <Product>OtaredVPN</Product>
+    <Company>OtaredVPN</Company>
+    <Description>OtaredVPN Desktop Client for Windows (sing-box, Xray-core, WireGuard, OpenVPN)</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OtaredVpn.Core\OtaredVpn.Core.csproj" />
+    <ProjectReference Include="..\OtaredVpn.Service\OtaredVpn.Service.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <Resource Include="Assets\otared.ico" />
+    <Content Include="Assets\Sounds\*.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\otared.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,51 @@
+name: OtaredVPN
+options:
+  bundleIdPrefix: io.otared.vpn
+  deploymentTarget:
+    iOS: "16.0"
+    macOS: "13.0"
+
+targets:
+  OtaredVPN-iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: OtaredAppleApp.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.otared.vpn.ios
+        MARKETING_VERSION: "2.2.0"
+    dependencies:
+      - target: OtaredTunnel-iOS
+
+  OtaredTunnel-iOS:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: OtaredPacketTunnelProvider.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.otared.vpn.tunnel
+        MARKETING_VERSION: "2.2.0"
+
+  OtaredVPN-macOS:
+    type: application
+    platform: macOS
+    sources:
+      - path: OtaredAppleApp.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.otared.vpn.macos
+        MARKETING_VERSION: "2.2.0"
+    dependencies:
+      - target: OtaredTunnel-macOS
+
+  OtaredTunnel-macOS:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: OtaredPacketTunnelProvider.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.otared.vpn.macos.tunnel
+        MARKETING_VERSION: "2.2.0"

@@ -81,6 +81,74 @@ object CoreProcessHost {
 
     fun psiphonBinary(context: Context): File = File(binaryDir(context), CoreProcessSpec.PSIPHON_BINARY)
 
+    fun xrayBinary(context: Context): File = File(binaryDir(context), "libxray.so")
+
+    /**
+     * Starts bundled Xray-core v26.12.22 (libxray.so) on a free loopback SOCKS5 port
+     * for profiles requiring Xray-only transports (such as xhttp/splithttp).
+     * Leaves standard sing-box, OpenVPN, and WireGuard paths completely untouched.
+     */
+    fun startXrayForConfig(
+        context: Context,
+        config: io.otared.core.model.ServerConfig,
+    ): Boolean {
+        stopAll()
+        val bin = xrayBinary(context)
+        if (!bin.exists()) {
+            lastCoreReport = "libxray.so not bundled in nativeLibraryDir"
+            EngineLog.step(context, "xray: $lastCoreReport")
+            return false
+        }
+        return runCatching {
+            val port = java.net.ServerSocket(0).use { it.localPort }
+            val json = io.otared.core.builder.XrayConfigBuilder.buildForLocalSocks(
+                config = config,
+                socksPort = port,
+                remoteDns = SettingsRepository.remoteDns,
+                directDns = SettingsRepository.directDns,
+                blockQuic = SettingsRepository.blockQuic,
+            )
+            val dir = File(context.filesDir, "xray").apply { mkdirs() }
+            val cfgFile = File(dir, "xray_runtime.json")
+            cfgFile.writeText(json, Charsets.UTF_8)
+            val proc = ProcessBuilder(bin.absolutePath, "run", "-c", cfgFile.absolutePath)
+                .directory(dir)
+                .redirectErrorStream(true)
+                .start()
+            process = proc
+            generation += 1
+            activeEndpoint = "127.0.0.1:$port"
+            fallbackActive = false
+            lastCoreReport = "Xray-core v26.12.22 running on 127.0.0.1:$port"
+            EngineLog.step(context, "xray: $lastCoreReport")
+            // Wait briefly for loopback SOCKS listener to bind
+            var ready = false
+            val deadline = System.currentTimeMillis() + 2_500L
+            while (System.currentTimeMillis() < deadline && proc.isAlive) {
+                try {
+                    Socket().use { s -> s.connect(InetSocketAddress("127.0.0.1", port), 150) }
+                    ready = true
+                    break
+                } catch (_: Exception) {
+                    Thread.sleep(80)
+                }
+            }
+            if (!ready || !proc.isAlive) {
+                stopAll()
+                lastCoreReport = "Xray-core failed to bind local SOCKS listener"
+                EngineLog.step(context, "xray: $lastCoreReport")
+                false
+            } else {
+                true
+            }
+        }.getOrElse { ex ->
+            stopAll()
+            lastCoreReport = "Xray-core start error: ${ex.message}"
+            EngineLog.step(context, "xray: $lastCoreReport")
+            false
+        }
+    }
+
     /** v2.2.0 production policy: Aether/Psiphon binaries are not bundled. */
     fun binariesPresent(context: Context): Pair<Boolean, Boolean> = false to false
 

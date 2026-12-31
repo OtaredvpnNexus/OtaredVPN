@@ -94,16 +94,15 @@ class WgConfigV102Test {
     }
 
     @Test
-    fun `wireguard sessions log at debug so handshake markers reach core log`() {
+    fun `wireguard sessions log at warn to protect battery and flash IO`() {
         val log = build()["log"]!!.jsonObject
-        assertEquals("debug", log["level"]?.toString()?.trim('"'))
-        // v102: the WG engine wires coreLogFile — the builder emits "output".
+        assertEquals("warn", log["level"]?.toString()?.trim('"'))
     }
 
     @Test
-    fun `xray sessions keep info-level logs and route through the proxy final`() {
+    fun `xray sessions keep warn-level logs and route through the proxy final`() {
         val root = build(wg = false)
-        assertEquals("info", root["log"]!!.jsonObject["level"]?.toString()?.trim('"'))
+        assertEquals("warn", root["log"]!!.jsonObject["level"]?.toString()?.trim('"'))
         assertTrue(root["route"]!!.jsonObject["final"]?.toString()?.contains("proxy") == true)
     }
 }

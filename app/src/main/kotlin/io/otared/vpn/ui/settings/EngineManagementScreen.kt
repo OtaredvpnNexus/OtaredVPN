@@ -88,6 +88,8 @@ fun EngineManagementScreen(
     var logDialogEngine by remember { mutableStateOf<ManagedEngineInfo?>(null) }
     var comingSoonDialogEngine by remember { mutableStateOf<ManagedEngineInfo?>(null) }
     var showPlaintextWarning by remember { mutableStateOf(false) }
+    var doctorRunning by remember { mutableStateOf(false) }
+    var doctorReport by remember { mutableStateOf<io.otared.core.diagnostics.DoctorReport?>(null) }
 
     BackHandler(onBack = onDone)
 
@@ -154,6 +156,106 @@ fun EngineManagementScreen(
                     color = tokens.textPrimary,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                 )
+            }
+        }
+
+        // Section 0: Offline Connection Doctor (Rule-Based Persian Diagnosis + 1-Tap Fix)
+        SectionCard(title = if (isPersian) "دکتر اتصال (عیب‌یابی آفلاین)" else "Connection Doctor (Offline)") {
+            Text(
+                text = if (isPersian) {
+                    "ساعت گوشی، تداخل VPN، هسته، DNS، پینگ سرور، TLS و سرورهای جایگزین را بررسی می‌کند و با تأیید شما خودکار متصل می‌شود."
+                } else {
+                    "Checks clock, VPN conflicts, core selection, DNS, TCP, TLS and backup servers — then applies the fix & connects on confirmation."
+                },
+                style = OtaredTypography.label,
+                color = tokens.textSecondary,
+            )
+            Button(
+                enabled = !doctorRunning,
+                onClick = {
+                    doctorRunning = true
+                    scope.launch {
+                        val store = io.otared.vpn.data.ProfileRepository.store.value
+                        val selected = store.selectedProfileId?.let { id -> store.profiles.firstOrNull { it.id == id } }
+                        val candidates = store.profiles.map {
+                            io.otared.core.diagnostics.DoctorCandidate(it.id.toString(), it.displayName, it.serverConfig)
+                        }
+                        val conflict = io.otared.vpn.engine.VpnConflictDetector.checkBeforeStart(context)
+                        val externalActive = conflict.kind == io.otared.vpn.engine.VpnConflictDetector.ConflictKind.EXTERNAL_VPN_ACTIVE
+                        val report = withContext(Dispatchers.IO) {
+                            io.otared.core.diagnostics.ConnectionDoctor.diagnose(
+                                config = selected?.serverConfig,
+                                allowPlaintext = SettingsRepository.allowPlaintextVlessTrojan,
+                                blockQuic = SettingsRepository.blockQuic,
+                                allCandidates = candidates,
+                                currentProfileId = selected?.id?.toString(),
+                                externalVpnActive = externalActive,
+                            )
+                        }
+                        doctorReport = report
+                        doctorRunning = false
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = tokens.buttonPrimary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    if (doctorRunning) {
+                        if (isPersian) "در حال بررسی..." else "Diagnosing..."
+                    } else {
+                        if (isPersian) "اجرای دکتر اتصال" else "Run Connection Doctor"
+                    },
+                    style = OtaredTypography.label,
+                )
+            }
+
+            doctorReport?.let { rep ->
+                HorizontalDivider(color = tokens.border)
+                Text(
+                    text = if (isPersian) rep.diagnosisFa else rep.diagnosisEn,
+                    style = OtaredTypography.body,
+                    color = tokens.textPrimary,
+                )
+                rep.steps.forEach { step ->
+                    Text(
+                        text = "${if (step.passed) "✓" else "✕"} ${if (isPersian) step.stepNameFa else step.stepNameEn}: ${if (isPersian) step.detailFa else step.detailEn}",
+                        style = OtaredTypography.label,
+                        color = if (step.passed) tokens.accent else MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (rep.suggestedFix != io.otared.core.diagnostics.DoctorFixAction.NONE) {
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                when (rep.suggestedFix) {
+                                    io.otared.core.diagnostics.DoctorFixAction.SWITCH_SERVER_AND_CONNECT -> {
+                                        rep.recommendedProfileId?.toLongOrNull()?.let { recId ->
+                                            io.otared.vpn.data.ProfileRepository.setSelected(recId)
+                                        }
+                                    }
+                                    io.otared.core.diagnostics.DoctorFixAction.ENABLE_BLOCK_QUIC -> {
+                                        SettingsRepository.setBlockQuic(context, true)
+                                    }
+                                    io.otared.core.diagnostics.DoctorFixAction.ENABLE_ALLOW_PLAINTEXT -> {
+                                        SettingsRepository.setAllowPlaintextVlessTrojan(context, true)
+                                    }
+                                    else -> Unit
+                                }
+                                bannerMessage = if (isPersian) "اصلاح اعمال شد — در حال اتصال..." else "Fix applied — connecting..."
+                                ConnectionCoordinator.startMain(context)
+                                onDone()
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(if (isPersian) rep.fixLabelFa else rep.fixLabelEn, style = OtaredTypography.label)
+                    }
+                }
             }
         }
 

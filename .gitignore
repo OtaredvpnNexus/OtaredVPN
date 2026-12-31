@@ -17,3 +17,16 @@ Thumbs.db
 keystore/
 *.jks
 *.keystore
+
+# Local agent skills & cross-platform build outputs (never commit build artifacts or large engine binaries)
+.agent/
+windows/dist/
+windows/**/bin/
+windows/**/obj/
+windows/engines/
+unix/dist/
+unix/bin/
+unix/obj/
+*.exe
+*.tar.gz
+*.zip

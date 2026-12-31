@@ -292,12 +292,9 @@ object SingBoxConfigBuilder {
 
         val root = buildJsonObject {
             put("log", buildJsonObject {
-                // v2.9.19: WireGuard sessions run at DEBUG — the wireguard-go
-                // bind logs handshake initiation/response, egress-pool and
-                // socket-bind errors only at debug level, and WG diagnostics
-                // (client-bind switch, protect telemetry) need them on device.
-                // Non-WG engines stay at info to keep the core log lean.
-                put("level", if (config.type == ConfigType.WIREGUARD) "debug" else "info")
+                // Battery & thermal optimization: keep core log level at "warn"
+                // so high-throughput streaming/browsing never floods flash I/O or JNI.
+                put("level", "warn")
                 put("timestamp", true)
                 // v2.6.2: core-level log (app inbound connections, DNS, routing)
                 // tailed into the engine-log export — no more guessing which
@@ -449,10 +446,12 @@ object SingBoxConfigBuilder {
             })
             if (settings.clashApiEnabled) {
                 put("experimental", buildJsonObject {
-                    putJsonObject("clash_api") {
-                        put("external_controller", "127.0.0.1:${settings.clashApiPort}")
-                        if (settings.clashApiSecret.isNotBlank()) put("secret", settings.clashApiSecret)
-                        put("default_mode", "rule")
+                    if (settings.clashApiSecret.isNotBlank()) {
+                        putJsonObject("clash_api") {
+                            put("external_controller", "127.0.0.1:${settings.clashApiPort}")
+                            put("secret", settings.clashApiSecret)
+                            put("default_mode", "rule")
+                        }
                     }
                     putJsonObject("cache_file") {
                         // DNS answer caching + reconnect state persistence:

@@ -62,15 +62,17 @@ object DisplayRefreshRateHelper {
         val thermal = ThermalGuard.isUnderThermalPressure()
 
         // Android 14+ (API 34+): Official Adaptive Refresh Rate touch-boost API.
-        // Boosts to display's high refresh rate on scroll/touch and drops when idle.
+        // Boosts to display's 120Hz/144Hz on scroll/touch and automatically steps down
+        // to 60Hz when static — avoids overheating LTPO/AMOLED phones vs hard-locking modeId!
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             runCatching {
                 window.frameRateBoostOnTouchEnabled = !powerSave && !thermal
             }
+            return
         }
 
-        // Android 11+ (API 30+): Request native 90Hz/120Hz display mode if supported
-        // at current physical resolution (Xiaomi HyperOS / MIUI / Samsung / OnePlus).
+        // Android 11–13 (API 30–33): Request native high-refresh display mode if supported
+        // at current physical resolution (only when not in power-save or thermal pressure).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             runCatching {
                 val display = activity.display ?: return

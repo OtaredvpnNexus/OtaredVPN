@@ -253,17 +253,24 @@ object ConnectionCoordinator {
                 return
             }
 
-            // Preflight transport capability gate: reject genuinely unsupported transports
-            // (e.g. xhttp on sing-box 1.14) BEFORE starting the foreground service or libbox.
-            // Never silently rewrite an unsupported transport into ws/grpc/httpupgrade.
+            // Auto Core Selection: if profile uses XHTTP/SplitHTTP, automatically start bundled
+            // Xray-core v26.12.22 (libxray.so) on a local loopback SOCKS port and chain TUN through it.
+            // If libxray.so is unavailable (e.g. unit tests), honestly reject [UNSUPPORTED_TRANSPORT].
             val unsupportedTransport = selectedProfile.serverConfig.stream.unsupportedTransport
-            if (!unsupportedTransport.isNullOrBlank()) {
-                val msg = "transport \"$unsupportedTransport\" is not supported by the sing-box 1.14 core — use ws, grpc or httpupgrade"
-                EngineLog.step(context, "engine: REFUSED [UNSUPPORTED_TRANSPORT] — $msg")
-                io.otared.core.engine.EngineManager.markConnectionFailed(requestedEngineId, "[UNSUPPORTED_TRANSPORT] $msg")
-                io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.ERROR)
-                EngineController.onServiceFailed(Alert.CREATE_SERVICE, msg)
-                return
+            val startedXray = if (!unsupportedTransport.isNullOrBlank()) {
+                if (unsupportedTransport.equals("xhttp", ignoreCase = true) && CoreProcessHost.startXrayForConfig(context, selectedProfile.serverConfig)) {
+                    EngineLog.step(context, "engine: AUTO selected Xray-core v26.12.22 for xhttp transport")
+                    true
+                } else {
+                    val msg = "transport \"$unsupportedTransport\" is not supported by the sing-box 1.14 core — use ws, grpc or httpupgrade"
+                    EngineLog.step(context, "engine: REFUSED [UNSUPPORTED_TRANSPORT] — $msg")
+                    io.otared.core.engine.EngineManager.markConnectionFailed(requestedEngineId, "[UNSUPPORTED_TRANSPORT] $msg")
+                    io.otared.core.engine.EngineManager.setCoordinatorState(io.otared.core.engine.CoordinatorState.ERROR)
+                    EngineController.onServiceFailed(Alert.CREATE_SERVICE, msg)
+                    return
+                }
+            } else {
+                false
             }
 
             // Runtime TLS / plaintext validation — reads the exact persisted setting
@@ -282,8 +289,8 @@ object ConnectionCoordinator {
                 return
             }
 
-            // Direct sing-box: ensure no child core endpoint is ever active.
-            CoreProcessHost.stopAll()
+            // Direct sing-box: ensure no child core endpoint is active (unless Xray was auto-selected for xhttp).
+            if (!startedXray) CoreProcessHost.stopAll()
             // code154: final checkpoint — a stop or a newer start issued while
             // this preparation was waiting must never reach the engine.
             if (seq != transitionCurrent()) {

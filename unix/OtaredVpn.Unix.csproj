@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>otaredvpn</AssemblyName>
+    <RootNamespace>OtaredVpn.Unix</RootNamespace>
+    <Version>2.2.0</Version>
+    <Product>OtaredVPN</Product>
+    <Description>OtaredVPN Cross-Platform Client for Linux and macOS (sing-box, Xray-core, WireGuard, OpenVPN)</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\windows\src\OtaredVpn.Core\OtaredVpn.Core.csproj" />
+  </ItemGroup>
+</Project>
