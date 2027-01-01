@@ -1,24 +1,24 @@
-# ☉ OtaredVPN — v2.2.3
+﻿# âک‰ OtaredVPN â€” v2.2.4
 
-**English** | [فارسی (Persian)](README.fa.md)
+**English** | [ظپط§ط±ط³غŒ (Persian)](README.fa.md)
 
 <p align="center">
-  <a href="assets/banners/otaredvpn-v2.2.3-8k-showcase.jpg">
-    <img src="assets/banners/hero-banner.png" alt="OtaredVPN v2.2.3 — Windows, Android, macOS, iOS & Linux" width="100%" />
+  <a href="assets/banners/otaredvpn-v2.2.4-8k-showcase.jpg">
+    <img src="assets/banners/hero-banner.png" alt="OtaredVPN v2.2.4 â€” Windows, Android, macOS, iOS & Linux" width="100%" />
   </a>
 </p>
 
 <h3 align="center">
-  Four Proven Engines · Offline AI Connection Doctor · Zero-Leak Trade Mode · 120 FPS Fluid UI
+  Four Proven Engines آ· Offline AI Connection Doctor آ· Zero-Leak Trade Mode آ· 120 FPS Fluid UI
 </h3>
 
 <p align="center">
-  <a href="https://github.com/OtaredvpnNexus/OtaredVPN/releases/tag/v2.2.3">
-    <b>Download OtaredVPN v2.2.3</b>
+  <a href="https://github.com/OtaredvpnNexus/OtaredVPN/releases/tag/v2.2.4">
+    <b>Download OtaredVPN v2.2.4</b>
   </a>
-  &nbsp;·&nbsp;
-  <a href="assets/banners/otaredvpn-v2.2.3-8k-showcase.jpg">8K UHD Showcase (7680×4320)</a>
-  &nbsp;·&nbsp;
+  &nbsp;آ·&nbsp;
+  <a href="assets/banners/otaredvpn-v2.2.4-8k-showcase.jpg">8K UHD Showcase (7680أ—4320)</a>
+  &nbsp;آ·&nbsp;
   <a href="https://t.me/otaredvpn">Official Telegram</a>
 </p>
 
@@ -36,33 +36,33 @@ OTA://X9K7M2Q8V6N4P3Z1A5C0D8F2B7L9W4R6
 
 ---
 
-## Official Downloads (`v2.2.3`)
+## Official Downloads (`v2.2.4`)
 
 | Platform | Official Package | Requirements |
 |---|---|---|
-| **Windows** | [`OtaredVPN-v2.2.3-Windows-x64-Setup.exe`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Windows-x64-Setup.exe) | Windows 10 / 11 (x64 Installer) |
-| **Android** | [`OtaredVPN-v2.2.3-Android-arm64.apk`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Android-arm64.apk) | Android 7.0+ (`arm64-v8a` · Signed) |
-| **macOS (Apple Silicon)** | [`OtaredVPN-v2.2.3-macOS-AppleSilicon.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-macOS-AppleSilicon.zip) | macOS 13+ (M1 / M2 / M3 / M4) |
-| **macOS (Intel)** | [`OtaredVPN-v2.2.3-macOS-Intel.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-macOS-Intel.zip) | macOS 13+ (x86_64) |
-| **Linux** | [`OtaredVPN-v2.2.3-Linux-x64.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/OtaredVPN-v2.2.3-Linux-x64.zip) | Ubuntu / Debian / Fedora (x64) |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.3/SHA256SUMS.txt) | SHA-256 verification for all files |
+| **Windows** | [`OtaredVPN-v2.2.4-Windows-x64-Setup.exe`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.4/OtaredVPN-v2.2.4-Windows-x64-Setup.exe) | Windows 10 / 11 (x64 Installer) |
+| **Android** | [`OtaredVPN-v2.2.4-Android-arm64.apk`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.4/OtaredVPN-v2.2.4-Android-arm64.apk) | Android 7.0+ (`arm64-v8a` آ· Signed) |
+| **macOS (Apple Silicon)** | [`OtaredVPN-v2.2.4-macOS-AppleSilicon.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.4/OtaredVPN-v2.2.4-macOS-AppleSilicon.zip) | macOS 13+ (M1 / M2 / M3 / M4) |
+| **macOS (Intel)** | [`OtaredVPN-v2.2.4-macOS-Intel.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.4/OtaredVPN-v2.2.4-macOS-Intel.zip) | macOS 13+ (x86_64) |
+| **Linux** | [`OtaredVPN-v2.2.4-Linux-x64.zip`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.4/OtaredVPN-v2.2.4-Linux-x64.zip) | Ubuntu / Debian / Fedora (x64) |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/OtaredvpnNexus/OtaredVPN/releases/download/v2.2.4/SHA256SUMS.txt) | SHA-256 verification for all files |
 
 ---
 
-## Multi-Engine Architecture (`v2.2.3`)
+## Multi-Engine Architecture (`v2.2.4`)
 
 <p align="center">
-  <img src="assets/posters/concept-multi-engine-architecture.png" alt="OtaredVPN v2.2.3 Multi-Engine Architecture" width="100%" />
+  <img src="assets/posters/concept-multi-engine-architecture.png" alt="OtaredVPN v2.2.4 Multi-Engine Architecture" width="100%" />
 </p>
 
 Unlike single-core clients that break on modern transports or heavily filtered networks, **OtaredVPN** orchestrates **four isolated, up-to-date engines** under one unified `ConnectionCoordinator`. In **Auto** mode it automatically picks the best engine for your protocol; in **Expert** mode you have full manual control:
 
-| Engine | Exact Version in `v2.2.3` | Protocols & Role |
+| Engine | Exact Version in `v2.2.4` | Protocols & Role |
 |---|---|---|
-| **`sing-box`** | **`1.14.11`** (Desktop) · **`1.14.x`** (`libbox` Android) | Primary high-speed core for **VLESS REALITY**, **VMess**, **Trojan**, **Shadowsocks 2022**, **Hysteria2**, **TUIC**, **AnyTLS**, **SOCKS5**, **HTTP**, and direct local routing (`.ir`). |
+| **`sing-box`** | **`1.14.11`** (Desktop) آ· **`1.14.x`** (`libbox` Android) | Primary high-speed core for **VLESS REALITY**, **VMess**, **Trojan**, **Shadowsocks 2022**, **Hysteria2**, **TUIC**, **AnyTLS**, **SOCKS5**, **HTTP**, and direct local routing (`.ir`). |
 | **`Xray-core`** | **`26.12.22`** (`xray.exe` & `libxray.so`) | Native **VLESS XHTTP / SplitHTTP** (preserving `extra` & `x_padding_bytes`), **REALITY**, **Vision**, and Zero-Leak DoH routed through the proxy tunnel. |
 | **`WireGuard`** | **`wireguard-go`** (Dedicated `sing-box` Endpoint) | Dedicated WireGuard tab for `.conf` and `wg://` links with automatic `PersistentKeepalive`, instant connect, and live upload/download telemetry. |
-| **`OpenVPN`** | **`2.7.10`** (`WinTun` on Windows) · **OpenVPN3** (Isolated `:openvpn` on Android) | Dedicated `.ovpn` engine (UDP/TCP, `tls-crypt`, `tls-auth`) hardened with `--script-security 0` and strict directive blocking. |
+| **`OpenVPN`** | **`2.7.10`** (`WinTun` on Windows) آ· **OpenVPN3** (Isolated `:openvpn` on Android) | Dedicated `.ovpn` engine (UDP/TCP, `tls-crypt`, `tls-auth`) hardened with `--script-security 0` and strict directive blocking. |
 
 ---
 
@@ -74,15 +74,15 @@ Unlike single-core clients that break on modern transports or heavily filtered n
 
 **OtaredVPN sells no servers and routes nothing through middlemen.** Import your own links, files, QR codes, or subscriptions (`vless://`, `vmess://`, `trojan://`, `ss://`, `hy2://`, `tuic://`, `anytls://`, WireGuard `.conf`, OpenVPN `.ovpn`, JSON, Clash YAML) and stay 100% in control.
 
-### Offline AI Connection Doctor — One Tap to Diagnose, Repair & Connect
+### Offline AI Connection Doctor â€” One Tap to Diagnose, Repair & Connect
 > **"You shouldn't have to understand DNS, TLS handshakes, or core flags just to get online. Tap Connection Doctor and let OtaredVPN fix it for you."**
 
-- **6-Layer Deep Offline Inspection (Zero Cloud Dependency):** Automatically tests **DNS resolution**, **TCP port reachability**, **TLS / REALITY handshake**, **device clock skew**, **subscription expiry / remaining quota**, **external VPN conflicts**, and **protocol-to-core compatibility** — completely offline on your device without leaking a single byte.
+- **6-Layer Deep Offline Inspection (Zero Cloud Dependency):** Automatically tests **DNS resolution**, **TCP port reachability**, **TLS / REALITY handshake**, **device clock skew**, **subscription expiry / remaining quota**, **external VPN conflicts**, and **protocol-to-core compatibility** â€” completely offline on your device without leaking a single byte.
 - **Plain-Language Diagnosis (English & Persian):** Translates cryptic network errors (`TCP RST`, `i/o timeout`, `AUTH_FAILED`, `WireGuard not ready`, `plaintext VLESS`) into clear, human-readable explanations.
-- **One-Tap Auto-Repair & Smart Connect:** Recommends and applies the exact fix with one click — switching cores automatically (`Auto` / `sing-box` / `Xray-core`), adjusting fallback settings, testing healthy server nodes, and connecting you cleanly.
+- **One-Tap Auto-Repair & Smart Connect:** Recommends and applies the exact fix with one click â€” switching cores automatically (`Auto` / `sing-box` / `Xray-core`), adjusting fallback settings, testing healthy server nodes, and connecting you cleanly.
 - **Config Risk Inspector:** Automatically warns on `allowInsecure`, unencrypted plaintext configs, or suspicious DNS/routing rules before you connect.
 
-### Trade Mode Pro — Zero-Leak Protection for Traders
+### Trade Mode Pro â€” Zero-Leak Protection for Traders
 - **Exit IP Lock & Instant Drift Guard:** Locks your verified exit IP and immediately detects any unexpected IP change (`IP Drift`).
 - **Sanctioned Country Guard:** Alerts and blocks connection if an exit node resolves to a restricted region before you open Binance, Bybit, OKX, BingX, CoinEx, or prop firms.
 - **In-Tunnel Exchange Latency Monitor:** Probes broker endpoints directly through the active VPN tunnel so ISP filtering never triggers false failovers.
@@ -98,34 +98,36 @@ Unlike single-core clients that break on modern transports or heavily filtered n
 
 ## Real App Screenshots (Desktop & Android)
 
-### Windows Desktop (`Simple` & `Expert` Modes · Warm Ivory & Obsidian Dark)
+### Windows Desktop (`Simple` & `Expert` Modes آ· Warm Ivory & Obsidian Dark)
 <p align="center">
   <img src="assets/screenshots/real-windows-desktop.png" alt="OtaredVPN Real Windows Desktop Interface" width="100%" />
 </p>
 
-### Android — Isolated Multi-Engine Management (`sing-box` · `Xray` · `WireGuard` · `OpenVPN`)
+### Android â€” Isolated Multi-Engine Management (`sing-box` آ· `Xray` آ· `WireGuard` آ· `OpenVPN`)
 <p align="center">
   <img src="assets/screenshots/real-engines-showcase.png" alt="OtaredVPN Android Multi-Engine Management" width="100%" />
 </p>
 
-### Android — Trade Mode Pro (Zero-Leak Protection)
+### Android â€” Trade Mode Pro (Zero-Leak Protection)
 <p align="center">
   <img src="assets/screenshots/real-trade-mode-showcase.png" alt="OtaredVPN Android Trade Mode Pro" width="100%" />
 </p>
 
-### Android — Live Traffic, Speed Test & Network Settings
+### Android â€” Live Traffic, Speed Test & Network Settings
 <p align="center">
   <img src="assets/screenshots/real-traffic-settings-showcase.png" alt="OtaredVPN Android Traffic and Settings" width="100%" />
 </p>
 
-### Android — Bilingual Support (EN / FA), Redacted Logs & Themes
+### Android â€” Bilingual Support (EN / FA), Redacted Logs & Themes
 <p align="center">
   <img src="assets/screenshots/real-support-about-showcase.png" alt="OtaredVPN Android Support and Theme Settings" width="100%" />
 </p>
 
 ---
 
-## What's New & Fixed in `v2.2.3`
+## What's New & Fixed in `v2.2.4`
+
+- **New National Net (نت ملی) Emergency Tab (All Platforms):** Dedicated standby emergency tab added across Android, Windows, iOS, macOS, and Linux — kept closed in standby until activated during national blackouts.
 
 - **P0 Security Fix (Windows OpenVPN):** Blocked 20 dangerous script/plugin `.ovpn` directives and enforced `--script-security 0`.
 - **Trade Mode Kill Switch Fix:** Kill Switch blackhole (`127.0.0.1:9`) is now preserved after `DisconnectAsync()` teardown.
@@ -138,5 +140,7 @@ Unlike single-core clients that break on modern transports or heavily filtered n
 ---
 
 ## Support & Third-Party Licenses
-- **Telegram Channel:** [@otaredvpn](https://t.me/otaredvpn) · **Support:** [@Otaredwp](https://t.me/Otaredwp)
+- **Telegram Channel:** [@otaredvpn](https://t.me/otaredvpn) آ· **Support:** [@Otaredwp](https://t.me/Otaredwp)
 - **Third-Party Engine License Notices (`sing-box`, `Xray-core`, `OpenVPN`, `Wintun`):** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+
+
